@@ -1,14 +1,5 @@
 import React, { useState } from "react";
-import {
-  Alert,
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-} from "react-native";
+import { Alert, View, Text, StyleSheet, ScrollView, Image } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -19,6 +10,8 @@ import { useOnboardingStore, type Language } from "../../store/onboardingStore";
 import GradientBackground from "../../components/GradientBackground";
 import { LANGUAGES, type LanguageOption } from "../../constants/languages";
 import { completeMaleRegistration } from "../../services/registration/completeMaleRegistration";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, "SelectLanguage">;
 

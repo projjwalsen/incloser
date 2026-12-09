@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>InCloser — Chat</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="phone bg-call" style="display: flex; flex-direction: column">
+      <div class="status-bar light">
+        <span>9:41</span>
+        <span class="status-icons">▮▮▮ WiFi 🔋</span>
+      </div>
+      <div class="call-gradient" style="position: absolute; inset: 0; z-index: 1"></div>
+      <header class="chat-header">
+        <span class="back">‹</span>
+        <div class="chat-header-profile">
+          <img src="../../../assets/images/female_profile.png" alt="" />
+          <div>
+            <p class="nm">Ankita</p>
+            <p class="tm">08:42</p>
+          </div>
+        </div>
+        <div class="right" style="display: flex; align-items: center; gap: 12px">
+          <div class="wallet-chip">
+            <span>₹ 248.50</span>
+            <span class="plus">+</span>
+          </div>
+          <span class="back" style="width: 48px; text-align: center">×</span>
+        </div>
+      </header>
+      <div class="chat-messages" style="position: relative; z-index: 4; padding: 0 40px">
+        <div class="bubble-row them">
+          <div class="bubble them">Hey! Good to connect with you 😊</div>
+        </div>
+        <div class="bubble-row me">
+          <div class="bubble me">Hi Ankita — how's your day going?</div>
+        </div>
+        <div class="bubble-row them">
+          <div class="bubble them">Pretty good! Want to talk about movies? 🎬</div>
+        </div>
+        <div class="bubble-row me">
+          <div class="bubble me">Sure, I just watched a great one last night.</div>
+        </div>
+      </div>
+      <div class="chat-composer">
+        <div class="composer-inner">
+          <p class="composer-hint">Type a message</p>
+          <div class="composer-row">
+            <div class="input-fake">Say something nice…</div>
+            <div class="send-btn">➤</div>
+          </div>
+          <div class="emoji-row">
+            <span>😊</span><span>😂</span><span>😍</span><span>❤️</span><span>👍</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

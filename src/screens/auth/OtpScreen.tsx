@@ -1,17 +1,5 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  TouchableWithoutFeedback,
-  Keyboard,
-  ActivityIndicator,
-  ScrollView,
-  Image,
-} from "react-native";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, ActivityIndicator, ScrollView, Image, Alert } from 'react-native';
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { RouteProp } from "@react-navigation/native";
@@ -20,9 +8,13 @@ import type { AuthStackParamList } from "../../navigation/types";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { useAuthStore } from "../../store/authStore";
 import { verifyOtp, sendOtp } from "../../services/authApi";
+import { persistLocalUserSession } from "../../services/supabase/session.service";
+import { resetAuthStack } from "../../navigation/navigateAuthStack";
 import GradientBackground from "../../components/GradientBackground";
 import OtpInput from "../../components/OtpInput";
+import { Pressable } from '../../components/HapticPressable';
 
 type OtpScreenRouteProp = RouteProp<AuthStackParamList, "Otp">;
 type Nav = NativeStackNavigationProp<AuthStackParamList, "Otp">;
@@ -33,12 +25,16 @@ export default function OtpScreen() {
   const insets = useSafeAreaInsets();
   const { phone } = route.params;
   const { setOtpVerified } = useOnboardingStore();
+  const pendingOtpSessionId = useAuthStore((s) => s.pendingOtpSessionId);
+  const setPendingOtpSessionId = useAuthStore((s) => s.setPendingOtpSessionId);
+  const setSession = useAuthStore((s) => s.setSession);
 
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(60);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const verifyInFlightRef = useRef(false);
 
   // Countdown timer
   useEffect(() => {
@@ -55,36 +51,97 @@ export default function OtpScreen() {
     setError(""); // Clear error on input change
   };
 
-  const handleOtpComplete = (otpValue: string) => {
-    setOtp(otpValue);
-    // Auto-submit when complete (optional, or wait for button press)
-  };
-
-  const handleVerifyOtp = async () => {
-    if (otp.length !== 6) {
-      setError("Please enter a valid 6-digit OTP");
-      return;
-    }
-
-    setIsLoading(true);
-    setError("");
-    Keyboard.dismiss();
-
-    try {
-      const response = await verifyOtp(phone, otp);
-
-      if (response.success) {
-        setOtpVerified(true);
-        navigation.navigate("Gender");
-      } else {
-        setError(response.message || "Invalid OTP. Please try again.");
+  const submitOtp = useCallback(
+    async (code: string) => {
+      const trimmed = code.replace(/\D/g, "").slice(0, 6);
+      if (trimmed.length !== 6) {
+        setError("Please enter a valid 6-digit OTP");
+        return;
       }
-    } catch (error) {
-      setError("Something went wrong. Please try again.");
-      console.error("Error verifying OTP:", error);
-    } finally {
-      setIsLoading(false);
-    }
+      if (verifyInFlightRef.current) return;
+
+      verifyInFlightRef.current = true;
+      setOtp(trimmed);
+      setIsLoading(true);
+      setError("");
+      Keyboard.dismiss();
+
+      try {
+        const response = await verifyOtp(phone, trimmed, pendingOtpSessionId);
+
+        if (response.success && response.accessToken && response.userId) {
+          const role = response.role === "model" ? "model" : "user";
+          const onboardingCompleted = Boolean(response.onboardingCompleted);
+          const maleOnboardingCompleted = Boolean(response.maleOnboardingCompleted);
+
+          setSession({
+            accessToken: response.accessToken,
+            refreshToken: response.refreshToken,
+            userId: response.userId,
+            phone,
+            role,
+            onboardingCompleted,
+            maleOnboardingCompleted,
+            expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+          });
+          setPendingOtpSessionId(null);
+
+          await persistLocalUserSession({
+            userId: response.userId,
+            phone,
+            role,
+            onboardingCompleted,
+            maleOnboardingCompleted,
+          });
+
+          setOtpVerified(true);
+
+          if (role === "model") {
+            if (response.onboardingCompleted) {
+              resetAuthStack(navigation, "FemaleHome");
+            } else {
+              resetAuthStack(navigation, "FemaleCreateProfile");
+            }
+            return;
+          }
+
+          if (response.maleOnboardingCompleted) {
+            resetAuthStack(navigation, "MaleHome");
+            return;
+          }
+
+          navigation.navigate("Gender");
+          return;
+        }
+
+        setError(response.message || "Invalid OTP. Please try again.");
+      } catch (error) {
+        setError("Something went wrong. Please try again.");
+        if (__DEV__) console.error("Error verifying OTP:", error);
+      } finally {
+        setIsLoading(false);
+        verifyInFlightRef.current = false;
+      }
+    },
+    [
+      navigation,
+      pendingOtpSessionId,
+      phone,
+      setOtpVerified,
+      setPendingOtpSessionId,
+      setSession,
+    ]
+  );
+
+  const handleOtpComplete = useCallback(
+    (otpValue: string) => {
+      void submitOtp(otpValue);
+    },
+    [submitOtp]
+  );
+
+  const handleVerifyOtp = () => {
+    void submitOtp(otp);
   };
 
   const handleResendOtp = async () => {
@@ -98,11 +155,13 @@ export default function OtpScreen() {
       const response = await sendOtp(phone);
 
       if (response.success) {
+        setPendingOtpSessionId(response.sessionId ?? null);
         setCountdown(60);
         setResendSuccess(true);
         setTimeout(() => setResendSuccess(false), 3000);
       } else {
         setError(response.message || "Failed to resend OTP");
+        Alert.alert("Could not resend OTP", response.message ?? "Try again later.");
       }
     } catch (error) {
       setError("Something went wrong. Please try again.");

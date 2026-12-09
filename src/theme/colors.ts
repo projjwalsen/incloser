@@ -37,14 +37,43 @@ export const colors = {
     underline: "#FF4FA3",
   },
   
-  // Gradient colors (Welcome screen)
+  // Gradient colors
   gradient: {
     welcome: {
-      start: "#FFE5F1", // Soft pink
-      end: "#E8F4FF",   // Soft blue
+      start: "#FFE5F1",
+      end: "#E8F4FF",
+    },
+    femaleDashboard: {
+      start: "#FFF0F7",
+      end: "#E8F4FF",
     },
   },
-  
+
+  /** Shared home / menu surfaces (male + female dashboards). */
+  femaleHome: {
+    onSurface: "#1A1A1A",
+    onSurfaceVariant: "#666666",
+    logoBlue: "#4281CA",
+    logoPink: "#E04789",
+    surfaceGlass: "rgba(255, 255, 255, 0.72)",
+    surfaceGlassNav: "rgba(255, 247, 251, 0.92)",
+    chevron: "#A3A3A3",
+    outline: "#E7ECFF",
+    outlineMuted: "#E8E8E8",
+    specialGreen: "#14AE5C",
+    disabledControl: "#C9C9C9",
+    callModeTrack: "#E0E0E0",
+  },
+
+  /** Voice / video call in-progress UI. */
+  callCommunication: {
+    surface: "#2D1F42",
+    primary: "#FF4FA3",
+    statusCard: "rgba(255, 255, 255, 0.14)",
+    onlineStatus: "#4ADE80",
+    whiteContainer: "#FFFFFF",
+  },
+
   // Button colors
   button: {
     primary: "#FF4FA3",

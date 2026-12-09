@@ -41,6 +41,8 @@ interface OnboardingState {
   dob: Dob; // dd/mm/yyyy
   city: string;
   state: string;
+  /** Optional 6-char agency referral code */
+  agencyCode: string;
 
   /* =========================
      LANGUAGE PREFERENCES
@@ -80,6 +82,7 @@ interface OnboardingState {
   setDob: (dob: Partial<Dob>) => void;
   setCity: (city: string) => void;
   setState: (state: string) => void;
+  setAgencyCode: (code: string) => void;
 
   setLanguage: (language: Language) => void;
 
@@ -111,6 +114,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   dob: initialDob,
   city: "",
   state: "",
+  agencyCode: "",
 
   /* LANGUAGES */
   language: null,
@@ -141,6 +145,13 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
 
   setCity: (city) => set({ city }),
   setState: (stateName) => set({ state: stateName }),
+  setAgencyCode: (agencyCode) =>
+    set({
+      agencyCode: agencyCode
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 6),
+    }),
 
   setLanguage: (language) => set({ language }),
 
@@ -182,6 +193,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       dob: initialDob,
       city: "",
       state: "",
+      agencyCode: "",
 
       language: null,
       secondaryLanguages: [],

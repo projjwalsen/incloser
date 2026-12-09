@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet } from 'react-native';
 import { colors } from "../theme/colors";
 import { typography } from "../theme/typography";
+import { Pressable } from "./HapticPressable";
 
 interface CheckboxProps {
   checked: boolean;

@@ -1,0 +1,20 @@
+-- Model online presence on female_profiles
+--
+-- ⚠️  Do NOT run this whole file in one go if your DB already has the old enum.
+--     PostgreSQL error 55P04: new enum values must be committed before use.
+--
+-- Run in order (each as a separate query in Supabase SQL Editor):
+--   1. female_online_status_01_enum.sql
+--   2. female_online_status_02_apply.sql
+--   3. female_online_status_busy.sql      (adds `busy`)
+--   4. female_online_status_before_busy.sql (snapshot for restore after call)
+--   5. female_presence.sql                (adds online_heartbeat_at)
+--   6. call_sessions_restore_model_status.sql (DB trigger: busy → voice_* when call ends)
+--
+-- Enum labels:
+--   offline | voice_call | voice_and_video | text | busy | blocked
+--
+-- Legacy mapping (app + migrations):
+--   call            → voice_call
+--   call_and_video  → voice_and_video
+--   chat            → text

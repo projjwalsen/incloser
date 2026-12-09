@@ -1,0 +1,14 @@
+export const TOGGLE_TRACK_WIDTH = 132;
+export const TOGGLE_THUMB_SIZE = 44;
+export const TOGGLE_PADDING = 4;
+export const TOGGLE_THUMB_TRAVEL =
+  TOGGLE_TRACK_WIDTH - TOGGLE_PADDING * 2 - TOGGLE_THUMB_SIZE;
+
+/** ~40% narrower compact slider for female dashboard */
+export const COMPACT_TOGGLE_TRACK_WIDTH = 80;
+export const COMPACT_TOGGLE_THUMB_SIZE = 26;
+export const COMPACT_TOGGLE_PADDING = 3;
+export const COMPACT_TOGGLE_THUMB_TRAVEL =
+  COMPACT_TOGGLE_TRACK_WIDTH -
+  COMPACT_TOGGLE_PADDING * 2 -
+  COMPACT_TOGGLE_THUMB_SIZE;

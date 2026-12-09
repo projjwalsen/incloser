@@ -1,10 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import GradientBackground from "../../components/GradientBackground";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { Pressable } from '../../components/HapticPressable';
 
 export default function NextStepPlaceholderScreen() {
   const navigation = useNavigation();

@@ -49,6 +49,7 @@ adminRouter.get("/", (_req, res) => {
       "/agencies/withdrawals",
       "/finance/wallets",
       "/finance/revenue",
+      "/finance/topup-packages",
       "/cms/banners",
       "/cms/faq",
       "/cms/policies",

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>InCloser feature graphic</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      html,
+      body {
+        width: 1024px;
+        height: 500px;
+      }
+      .feature {
+        width: 1024px;
+        height: 500px;
+        background: linear-gradient(120deg, #ffe5f1 0%, #f5e8ff 45%, #e8f4ff 100%);
+        display: flex;
+        align-items: center;
+        padding: 0 64px;
+        gap: 48px;
+        overflow: hidden;
+        position: relative;
+      }
+      .feature::before {
+        content: "";
+        position: absolute;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background: rgba(255, 79, 163, 0.15);
+        right: -80px;
+        top: -100px;
+      }
+      .feature img.logo {
+        height: 120px;
+        object-fit: contain;
+      }
+      .feature .copy h2 {
+        font-size: 48px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0 0 12px;
+      }
+      .feature .copy p {
+        font-size: 26px;
+        color: #666;
+        margin: 0;
+        max-width: 520px;
+        line-height: 1.45;
+      }
+      .feature .phones {
+        margin-left: auto;
+        display: flex;
+        gap: 16px;
+        transform: translateY(40px);
+        z-index: 1;
+      }
+      .feature .phone-mini {
+        width: 140px;
+        height: 280px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+        border: 4px solid #fff;
+      }
+      .feature .phone-mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="feature">
+      <img class="logo" src="../../../assets/images/Logo.png" alt="InCloser" />
+      <div class="copy">
+        <h2>Connect. Build friendships.</h2>
+        <p>Voice, video & chat with verified friends across India.</p>
+      </div>
+      <div class="phones">
+        <div class="phone-mini">
+          <img src="../../../assets/images/welcome-illustration.png" alt="" />
+        </div>
+        <div class="phone-mini">
+          <img src="../../../assets/images/F2.png" alt="" />
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

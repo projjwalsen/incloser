@@ -1,16 +1,9 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Modal,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-} from "react-native";
+import { View, Text, StyleSheet, Modal, ScrollView, Image } from 'react-native';
 import { colors } from "../theme/colors";
 import { typography } from "../theme/typography";
+import { Pressable } from "./HapticPressable";
+import { TouchableOpacity } from "./HapticTouchableOpacity";
 
 interface DropdownOption {
   id: string;

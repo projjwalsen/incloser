@@ -6,17 +6,22 @@ export type FriendStatus = "online" | "busy" | "offline";
 
 export interface FriendItem {
   id: string;
+  /** Supabase `users.id` for the model — required for real calls/chats. */
+  userId?: string;
   name: string;
   age: number;
   city: string;
   state: string;
   tags: string[]; // e.g., ["Friendship", "Marriage"]
   languages: string[]; // e.g., ["Bengali", "Hindi"]
-  rating: number; // 1.0 to 5.0
+  rating: number; // 1.0 to 5.0 average
+  ratingCount?: number;
   verified: boolean;
   status: FriendStatus;
   pricePerMin: number; // in rupees
   avatar: any; // require() image or placeholder
+  supportsVideo?: boolean;
+  onlineStatus?: string;
 }
 
 export interface HistoryItem {

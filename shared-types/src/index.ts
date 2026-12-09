@@ -267,6 +267,13 @@ export type WalletTopupPackage = {
   bonusInr: number;
 };
 
+/** Admin CRUD row — maps `wallet_topup_packages` (mobile uses `WalletTopupPackage`). */
+export type AdminWalletTopupPackage = WalletTopupPackage & {
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+};
+
 export type AppSettings = {
   tokenPricingInr: number;
   defaultCallPricingTokens: number;

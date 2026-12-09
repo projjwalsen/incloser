@@ -72,10 +72,26 @@ SELECT v.title, v.amount_inr, v.bonus_inr, v.sort_order
 FROM (
   VALUES
     ('Starter', 100::numeric, 0::numeric, 1),
-    ('Popular', 500::numeric, 50::numeric, 2),
-    ('Value', 1000::numeric, 150::numeric, 3)
+    ('Basic', 200::numeric, 10::numeric, 2),
+    ('Popular', 500::numeric, 50::numeric, 3),
+    ('Plus', 750::numeric, 100::numeric, 4),
+    ('Value', 1000::numeric, 150::numeric, 5),
+    ('Premium', 2000::numeric, 400::numeric, 6)
 ) AS v(title, amount_inr, bonus_inr, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.wallet_topup_packages LIMIT 1);
+
+-- Backfill extra packages when an older DB only has 3 rows.
+INSERT INTO public.wallet_topup_packages (title, amount_inr, bonus_inr, sort_order)
+SELECT v.title, v.amount_inr, v.bonus_inr, v.sort_order
+FROM (
+  VALUES
+    ('Basic', 200::numeric, 10::numeric, 2),
+    ('Plus', 750::numeric, 100::numeric, 4),
+    ('Premium', 2000::numeric, 400::numeric, 6)
+) AS v(title, amount_inr, bonus_inr, sort_order)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.wallet_topup_packages p WHERE p.title = v.title
+);
 
 ALTER TABLE public.call_sessions
   ADD COLUMN IF NOT EXISTS billing_charged_minutes int NOT NULL DEFAULT 0,
@@ -436,7 +452,22 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'message', 'Session not found');
     END IF;
     IF call_row.billing_finalized THEN
-      RETURN jsonb_build_object('ok', true, 'alreadyFinalized', true);
+      started := COALESCE(call_row.connected_at, call_row.created_at);
+      ended := COALESCE(call_row.ended_at, now());
+      mode := CASE WHEN call_row.call_type = 'video' THEN 'video' ELSE 'voice' END;
+      secs := GREATEST(0, EXTRACT(EPOCH FROM (ended - started))::int);
+      model_mins := call_row.billing_charged_minutes;
+      rate := public.billing_rate_for_mode(mode, mode);
+      RETURN jsonb_build_object(
+        'ok', true,
+        'alreadyFinalized', true,
+        'modelMinutes', model_mins,
+        'modelEarningInr', call_row.billing_model_credited_inr,
+        'durationSeconds', secs,
+        'rateInrPerMin', rate,
+        'sharePercent', s.model_share_percent,
+        'mode', mode
+      );
     END IF;
     started := COALESCE(call_row.connected_at, call_row.created_at);
     ended := COALESCE(call_row.ended_at, now());
@@ -456,7 +487,21 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'message', 'Session not found');
     END IF;
     IF chat_row.billing_finalized THEN
-      RETURN jsonb_build_object('ok', true, 'alreadyFinalized', true);
+      started := COALESCE(chat_row.timer_started_at, chat_row.connected_at, chat_row.created_at);
+      ended := COALESCE(chat_row.ended_at, now());
+      secs := GREATEST(0, EXTRACT(EPOCH FROM (ended - started))::int);
+      model_mins := chat_row.billing_charged_minutes;
+      rate := s.text_rate_inr;
+      RETURN jsonb_build_object(
+        'ok', true,
+        'alreadyFinalized', true,
+        'modelMinutes', model_mins,
+        'modelEarningInr', chat_row.billing_model_credited_inr,
+        'durationSeconds', secs,
+        'rateInrPerMin', rate,
+        'sharePercent', s.model_share_percent,
+        'mode', 'text'
+      );
     END IF;
     started := COALESCE(chat_row.timer_started_at, chat_row.connected_at, chat_row.created_at);
     ended := COALESCE(chat_row.ended_at, now());
@@ -497,7 +542,10 @@ BEGIN
     'ok', true,
     'modelMinutes', model_mins,
     'modelEarningInr', model_earn,
-    'durationSeconds', secs
+    'durationSeconds', secs,
+    'rateInrPerMin', rate,
+    'sharePercent', s.model_share_percent,
+    'mode', mode
   );
 END;
 $$;

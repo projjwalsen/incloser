@@ -1,8 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable, Image } from "react-native";
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import type { FriendItem } from "../../constants/mockFriends";
+import { formatRateInr } from "../../services/supabase/billing.service";
+import { Pressable } from '../HapticPressable';
 
 interface FriendCardProps {
   friend: FriendItem;
@@ -13,6 +16,8 @@ interface FriendCardProps {
 export default function FriendCard({ friend, mode, onPressCTA }: FriendCardProps) {
   const isOnline = friend.status === "online";
   const isBusy = friend.status === "busy";
+  const ratingLabel =
+    (friend.ratingCount ?? 0) > 0 ? friend.rating.toFixed(1) : "New";
 
   return (
     <View style={styles.container}>
@@ -61,6 +66,14 @@ export default function FriendCard({ friend, mode, onPressCTA }: FriendCardProps
               resizeMode="contain"
             />
           )}
+          {friend.supportsVideo ? (
+            <Ionicons
+              name="videocam"
+              size={14}
+              color={colors.femaleHome.logoBlue}
+              style={styles.videoModeIcon}
+            />
+          ) : null}
         </View>
 
         {/* Tags */}
@@ -85,7 +98,7 @@ export default function FriendCard({ friend, mode, onPressCTA }: FriendCardProps
         <View style={styles.bottomRow}>
           <View style={styles.ratingContainer}>
             <Text style={styles.starIcon}>⭐</Text>
-            <Text style={styles.rating}>{friend.rating}</Text>
+            <Text style={styles.rating}>{ratingLabel}</Text>
           </View>
         </View>
       </View>
@@ -116,7 +129,7 @@ export default function FriendCard({ friend, mode, onPressCTA }: FriendCardProps
             {mode === "call" ? "Call now" : "Chat now"}
           </Text>
         </Pressable>
-        <Text style={styles.price}>₹{friend.pricePerMin} / Min</Text>
+        <Text style={styles.price}>₹{formatRateInr(friend.pricePerMin)} / Min</Text>
       </View>
     </View>
   );
@@ -192,6 +205,9 @@ const styles = StyleSheet.create({
   verifiedIcon: {
     width: 16,
     height: 16,
+  },
+  videoModeIcon: {
+    marginLeft: 2,
   },
   tags: {
     ...typography.body.small,

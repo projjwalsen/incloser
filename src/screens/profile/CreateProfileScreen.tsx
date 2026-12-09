@@ -1,14 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  TextInput,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, Image, TextInput } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -19,6 +10,8 @@ import { useOnboardingStore } from "../../store/onboardingStore";
 import GradientBackground from "../../components/GradientBackground";
 import Checkbox from "../../components/Checkbox";
 import { AVATARS } from "../../constants/avatars";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, "CreateProfile">;
 

@@ -1,0 +1,18 @@
+[functions.send-otp]
+verify_jwt = false
+
+[functions.verify-otp]
+verify_jwt = false
+
+[functions.phonepe-create-payment]
+verify_jwt = false
+
+[functions.phonepe-check-status]
+verify_jwt = false
+
+[functions.razorpay-create-payment]
+verify_jwt = false
+
+[functions.razorpay-check-status]
+verify_jwt = false
+

@@ -1,62 +1,66 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, Image, ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
-import { typography } from "../../theme/typography";
-import { useOnboardingStore } from "../../store/onboardingStore";
-import { AVATARS } from "../../constants/avatars";
+import { Pressable } from '../HapticPressable';
+
+const WALLET_BLUE = "#3B82F6";
 
 interface TopHeaderProps {
   balance: number;
+  avatarSource: ImageSourcePropType;
   onPressMenu: () => void;
   onPressAddMoney: () => void;
-  onPressProfile: () => void;
+  onPressAvatar: () => void;
 }
 
 export default function TopHeader({
   balance,
+  avatarSource,
   onPressMenu,
   onPressAddMoney,
-  onPressProfile,
+  onPressAvatar,
 }: TopHeaderProps) {
   const insets = useSafeAreaInsets();
-  const { avatarId } = useOnboardingStore();
-
-  // Get user's selected avatar
-  const selectedAvatar = AVATARS.find((a) => a.id === avatarId);
-  const avatarSource = selectedAvatar
-    ? selectedAvatar.source
-    : require("../../../assets/images/male_profile.png");
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
-      {/* Left: Menu */}
-      <TouchableOpacity onPress={onPressMenu} style={styles.menuButton}>
-        <Image
-          source={require("../../../assets/images/menu_icon.png")}
-          style={styles.menuIcon}
-          resizeMode="contain"
-        />
-      </TouchableOpacity>
-
-      {/* Right: Wallet + Profile */}
-      <View style={styles.rightSection}>
-        {/* Wallet Chip */}
-        <View style={styles.walletChip}>
-          <Text style={styles.walletText}>₹ {balance.toFixed(2)}</Text>
-          <TouchableOpacity onPress={onPressAddMoney} style={styles.addButton}>
-            <Text style={styles.addIcon}>+</Text>
-          </TouchableOpacity>
+      <View style={styles.headerLeft}>
+        <Pressable
+          onPress={onPressMenu}
+          style={styles.iconHit}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Open menu"
+        >
+          <Ionicons name="menu" size={24} color={colors.femaleHome.onSurface} />
+        </Pressable>
+        <View style={styles.logoRow}>
+          <Text style={styles.logoIn}>In</Text>
+          <Text style={styles.logoCloser}>closer</Text>
         </View>
+      </View>
 
-        {/* Profile Avatar */}
-        <TouchableOpacity onPress={onPressProfile} style={styles.profileButton}>
-          <Image
-            source={avatarSource}
-            style={styles.profileAvatar}
-            resizeMode="cover"
-          />
-        </TouchableOpacity>
+      <View style={styles.headerRight}>
+        <Pressable
+          onPress={onPressAddMoney}
+          style={styles.walletChip}
+          accessibilityRole="button"
+          accessibilityLabel="Add money to wallet"
+        >
+          <Text style={styles.walletText}>₹ {balance.toFixed(2)}</Text>
+          <View style={styles.addButton}>
+            <Text style={styles.addIcon}>+</Text>
+          </View>
+        </Pressable>
+        <Pressable
+          onPress={onPressAvatar}
+          accessibilityRole="button"
+          accessibilityLabel="Profile"
+        >
+          <Image source={avatarSource} style={styles.avatar} />
+        </Pressable>
       </View>
     </View>
   );
@@ -67,62 +71,80 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 24,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+    minHeight: 56,
+    marginBottom: 8,
   },
-  menuButton: {
-    width: 40,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-  },
-  rightSection: {
+  headerLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
+    flex: 1,
+    minWidth: 0,
+  },
+  iconHit: {
+    padding: 4,
+    marginLeft: -4,
+  },
+  logoRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+  },
+  logoIn: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 24,
+    lineHeight: 32,
+    color: colors.femaleHome.logoBlue,
+  },
+  logoCloser: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 24,
+    lineHeight: 32,
+    color: colors.femaleHome.logoPink,
+  },
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 0,
   },
   walletChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#3B82F6",
+    backgroundColor: WALLET_BLUE,
     borderRadius: 20,
-    paddingVertical: 8,
-    paddingLeft: 16,
-    paddingRight: 6,
-    gap: 8,
+    paddingVertical: 6,
+    paddingLeft: 12,
+    paddingRight: 4,
+    gap: 6,
   },
   walletText: {
-    ...typography.body.medium,
+    fontFamily: "Poppins_500Medium",
     fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 0.5,
     color: colors.text.white,
-    fontWeight: "600",
   },
   addButton: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: colors.text.white,
     justifyContent: "center",
     alignItems: "center",
   },
   addIcon: {
-    fontSize: 18,
-    color: "#3B82F6",
-    fontWeight: "600",
-    lineHeight: 20,
+    fontFamily: "Poppins_600SemiBold",
+    fontSize: 15,
+    lineHeight: 17,
+    color: WALLET_BLUE,
   },
-  profileButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    overflow: "hidden",
-  },
-  profileAvatar: {
-    width: "100%",
-    height: "100%",
+  avatar: {
+    width: 35,
+    height: 35,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: colors.femaleHome.outline,
   },
 });

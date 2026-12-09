@@ -1,14 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  TextInput,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, Image, TextInput } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -22,6 +13,8 @@ import DateOfBirthInput from "../../components/DateOfBirthInput";
 import DropdownInput from "../../components/DropdownInput";
 import { FEMALE_AVATARS } from "../../constants/avatarsFemale";
 import { CITIES, STATES } from "../../constants/locations";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, "FemaleCreateProfile">;
 
@@ -33,12 +26,14 @@ export default function FemaleCreateProfileScreen() {
     dob,
     city,
     state,
+    agencyCode,
     isAdultConfirmed,
     avatarId,
     setNickname,
     setDob,
     setCity,
     setState,
+    setAgencyCode,
     setAdultConfirmed,
   } = useOnboardingStore();
   const [isLoading, setIsLoading] = useState(false);
@@ -197,6 +192,27 @@ export default function FemaleCreateProfileScreen() {
             />
           </View>
 
+          {/* Agency code (optional) */}
+          <View style={styles.inputSection}>
+            <View style={styles.labelRow}>
+              <Text style={styles.labelIcon}>🏷️</Text>
+              <Text style={styles.inputLabel}>Agency code (optional)</Text>
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. ABC123"
+              placeholderTextColor={colors.input.placeholder}
+              value={agencyCode}
+              onChangeText={setAgencyCode}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={6}
+            />
+            <Text style={styles.agencyHint}>
+              If you have a 6-character agency code, enter it here. Leave blank if none.
+            </Text>
+          </View>
+
           {/* Age Checkbox */}
           <View style={styles.checkboxSection}>
             <Checkbox
@@ -338,6 +354,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     ...typography.body.medium,
     color: colors.text.primary,
+  },
+  agencyHint: {
+    ...typography.body.small,
+    color: colors.text.secondary,
+    marginTop: 8,
   },
   checkboxSection: {
     width: "100%",

@@ -26,6 +26,78 @@ export type AuthStackParamList = {
      MALE HOME (after onboarding)
      ===================== */
   MaleHome: undefined;
+  MaleWalletTopUp: undefined;
+
+  /* =====================
+     VOICE / VIDEO CALLS (Agora)
+     ===================== */
+  MaleOutgoingCall: {
+    sessionId: string;
+    calleeName: string;
+    calleeAvatar?: number;
+    callerAvatar?: number;
+    callType: "voice" | "video";
+    modelUserId: string;
+    calleeSupportsVideo?: boolean;
+  };
+  FemaleIncomingCall: {
+    sessionId: string;
+    channelName: string;
+    callerName: string;
+    callerAvatarId: string | null;
+    callType: "voice" | "video";
+  };
+  ActiveCall: {
+    sessionId: string;
+    channelName: string;
+    callType: "voice" | "video";
+    role: "caller" | "receiver";
+    remoteName: string;
+    remoteAvatar?: number;
+    localAvatar?: number;
+    enableVideo?: boolean;
+    remoteUserId?: string;
+    remoteSupportsVideo?: boolean;
+  };
+  VideoCallPrep: {
+    sessionId: string;
+    channelName: string;
+    callType: "video";
+    role: "caller" | "receiver";
+    remoteName: string;
+    remoteAvatar: number;
+    localAvatar?: number;
+  };
+
+  /* =====================
+     TEXT CHAT
+     ===================== */
+  MaleOutgoingChat: {
+    sessionId: string;
+    peerName: string;
+    peerAvatar?: number;
+    callerAvatar?: number;
+    modelUserId: string;
+  };
+  FemaleIncomingChat: {
+    sessionId: string;
+    callerName: string;
+    callerAvatarId: string | null;
+  };
+  ActiveChat: {
+    sessionId: string;
+    role: "caller" | "receiver";
+    remoteName: string;
+    remoteAvatar?: number;
+    localAvatar?: number;
+  };
+
+  /* =====================
+     FEMALE / MODEL HOME
+     ===================== */
+  FemaleHome: undefined;
+  FemaleCallActive: undefined;
+  FemaleChatActive: undefined;
 
   /* =======================
      FEMALE ONBOARDING FLOW

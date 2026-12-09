@@ -1,0 +1,9 @@
+-- Model withdrawals with agency / platform / TDS deductions.
+--
+-- Run these as TWO separate SQL Editor queries (enum commit requirement):
+--   1. supabase/model_withdrawals_01_enum.sql
+--   2. supabase/model_withdrawals_02_apply.sql
+--
+-- Or via CLI:
+--   npx supabase db query --linked --file supabase/model_withdrawals_01_enum.sql
+--   npx supabase db query --linked --file supabase/model_withdrawals_02_apply.sql

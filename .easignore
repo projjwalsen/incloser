@@ -1,0 +1,14 @@
+# Shrink EAS upload — mobile app only
+builds/
+*.apk
+*.aab
+admin-web/
+admin-backend/
+website-hostinger/
+playstore-assets/
+supabase/.temp/
+.cursor/
+.vscode/
+android/.gradle/
+android/build/
+android/app/build/

@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Image,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
+import { View, Text, StyleSheet, Image, Alert } from 'react-native';
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { RouteProp } from "@react-navigation/native";
@@ -19,6 +11,8 @@ import GradientBackground from "../../components/GradientBackground";
 import { Audio } from "expo-av";
 import { useOnboardingStore } from "../../store/onboardingStore";
 import { completeFemaleRegistration } from "../../services/registration/completeFemaleRegistration";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
 
 type AudioVerificationSubmitRouteProp = RouteProp<
   AuthStackParamList,
@@ -42,6 +36,7 @@ export default function AudioVerificationSubmitScreen() {
     dob,
     city,
     state,
+    agencyCode,
     language,
     secondaryLanguages,
     isAdultConfirmed,
@@ -167,6 +162,7 @@ export default function AudioVerificationSubmitScreen() {
         dob,
         city,
         state,
+        agencyCode,
         language,
         secondaryLanguages,
         isAdultConfirmed,

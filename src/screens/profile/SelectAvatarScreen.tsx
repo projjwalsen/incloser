@@ -1,13 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, Image } from 'react-native';
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { RouteProp } from "@react-navigation/native";
@@ -18,6 +10,8 @@ import { typography } from "../../theme/typography";
 import { useOnboardingStore } from "../../store/onboardingStore";
 import GradientBackground from "../../components/GradientBackground";
 import { AVATARS, type Avatar } from "../../constants/avatars";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
 
 type SelectAvatarRouteProp = RouteProp<AuthStackParamList, "SelectAvatar">;
 type Nav = NativeStackNavigationProp<AuthStackParamList, "SelectAvatar">;

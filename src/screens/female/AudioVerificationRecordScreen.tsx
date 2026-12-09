@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Image,
-  TouchableOpacity,
-  Animated,
-  Alert,
-} from "react-native";
+import { View, Text, StyleSheet, Image, Animated, Alert, ActivityIndicator } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -18,24 +9,16 @@ import { typography } from "../../theme/typography";
 import { useOnboardingStore } from "../../store/onboardingStore";
 import GradientBackground from "../../components/GradientBackground";
 import { Audio } from "expo-av";
+import { Pressable } from '../../components/HapticPressable';
+import { TouchableOpacity } from '../../components/HapticTouchableOpacity';
+import {
+  DEFAULT_AUDIO_VERIFICATION_SCRIPTS,
+  fetchAudioVerificationScripts,
+  scriptForLanguage,
+  type AudioVerificationScriptMap,
+} from "../../services/supabase/audioVerificationScripts.service";
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, "AudioVerificationRecord">;
-
-// Verification scripts by language
-const VERIFICATION_SCRIPTS: Record<string, string> = {
-  bengali:
-    "Nomaskar, Bondhutto khub e special hoi. Ami amar priyo son bondhuder sathe Friends app e porichoi korte esechi. Ami khub e utsuk",
-  hindi:
-    "Namaste, Dosti bahut khaas hoti hai. Main apne priye doston se milne Friends app par aayi hoon. Main bahut utsuk hoon",
-  gujarati:
-    "Namaste, Mitrata khas chhe. Hu mara priya mitro ne milva Friends app par aavi chhu. Hu bahut utsuk chhu",
-  kannada:
-    "Namaskara, Sneha vishēṣavāgide. Nanu nanna priya snēhitaranna Friends app nalli bēṭeyāḍalu bandidde. Nanu tumba utsukavāgi iddēne",
-  tamil:
-    "Vanakkam, Natpu romba vishesham. Naan en anbudana nanbarkalai Friends app-il santikka vanthullen. Naan romba aarvamaa irukken",
-  malayalam:
-    "Namaskaram, Snēhaṁ viśēṣamāṇ. Ñān ente iṣṭa snēhitarēyuṁ Friends app-il kaṇṭumuṭṭānāyi vannirikkunnu. Ñān valarey utsukanayi",
-};
 
 const MIN_RECORDING_DURATION_SEC = 2;
 
@@ -47,14 +30,32 @@ export default function AudioVerificationRecordScreen() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
+  const [scripts, setScripts] = useState<AudioVerificationScriptMap>(
+    DEFAULT_AUDIO_VERIFICATION_SCRIPTS,
+  );
+  const [scriptsLoading, setScriptsLoading] = useState(true);
   
   const recordingRef = useRef<Audio.Recording | null>(null);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const recordingStartTimeRef = useRef<number>(0);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const verificationScript =
-    VERIFICATION_SCRIPTS[language || "bengali"] || VERIFICATION_SCRIPTS.bengali;
+  const verificationScript = scriptForLanguage(scripts, language);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const next = await fetchAudioVerificationScripts();
+        if (!cancelled) setScripts(next);
+      } finally {
+        if (!cancelled) setScriptsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Request microphone permission on mount
   useEffect(() => {
@@ -288,7 +289,11 @@ export default function AudioVerificationRecordScreen() {
 
         {/* Verification Script Card */}
         <View style={styles.scriptCard}>
-          <Text style={styles.scriptText}>{verificationScript}</Text>
+          {scriptsLoading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <Text style={styles.scriptText}>{verificationScript}</Text>
+          )}
         </View>
 
         {/* Spacer */}

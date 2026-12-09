@@ -81,6 +81,7 @@ const navStructure: (NavSingle | NavGroup)[] = [
     icon: Landmark,
     items: [
       { href: "/finance/unit-prices", label: "Unit prices", icon: IndianRupee },
+      { href: "/finance/topup-packages", label: "Top-up packages", icon: Wallet },
       { href: "/finance/wallets", label: "Wallet", icon: Landmark },
       { href: "/finance/revenue", label: "Revenue", icon: LineChart },
     ],

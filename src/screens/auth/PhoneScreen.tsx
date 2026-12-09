@@ -1,18 +1,5 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  TouchableWithoutFeedback,
-  Keyboard,
-  ActivityIndicator,
-  ScrollView,
-  Image,
-} from "react-native";
+import { View, Text, StyleSheet, TextInput, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, ActivityIndicator, ScrollView, Image, Alert } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -20,9 +7,11 @@ import type { AuthStackParamList } from "../../navigation/types";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { useAuthStore } from "../../store/authStore";
 import { sendOtp } from "../../services/authApi";
 import GradientBackground from "../../components/GradientBackground";
 import CountryCodeSelector from "../../components/CountryCodeSelector";
+import { Pressable } from '../../components/HapticPressable';
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, "Phone">;
 
@@ -32,6 +21,7 @@ export default function PhoneScreen() {
   const phoneInputRef = useRef<TextInput>(null);
   
   const { phone, countryCode, setPhone, setCountryCode } = useOnboardingStore();
+  const setPendingOtpSessionId = useAuthStore((s) => s.setPendingOtpSessionId);
   const [isLoading, setIsLoading] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [isPhoneFocused, setIsPhoneFocused] = useState(false);
@@ -68,13 +58,19 @@ export default function PhoneScreen() {
       const response = await sendOtp(fullPhone);
       
       if (response.success) {
+        setPendingOtpSessionId(response.sessionId ?? null);
         navigation.navigate("Otp", { phone: fullPhone });
       } else {
-        // Handle error (could show toast/alert)
-        console.error("Failed to send OTP:", response.message);
+        Alert.alert(
+          "Could not send OTP",
+          response.message ?? "Please check your number and try again."
+        );
       }
     } catch (error) {
-      console.error("Error sending OTP:", error);
+      Alert.alert(
+        "Could not send OTP",
+        error instanceof Error ? error.message : "Network error. Try again."
+      );
     } finally {
       setIsLoading(false);
     }

@@ -1,0 +1,6 @@
+# Optional: serve https://incloser.in/delete-account (no .html in URL)
+# Merge with your existing .htaccess if you already have one.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^delete-account/?$ delete-account.html [L,NC]
+</IfModule>

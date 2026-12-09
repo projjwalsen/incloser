@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, FlatList, Alert } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import GradientBackground from "../../components/GradientBackground";
 import TopHeader from "../../components/maleHome/TopHeader";
 import PromoBanner from "../../components/maleHome/PromoBanner";
@@ -9,11 +11,16 @@ import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import { MOCK_FRIENDS, type FriendItem } from "../../constants/mockFriends";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { AVATARS } from "../../constants/avatars";
+import type { AuthStackParamList } from "../../navigation/types";
 
 export default function ChatHomeScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
   const [balance] = useState(0.0);
-  const { nickname } = useOnboardingStore();
+  const { nickname, avatarId } = useOnboardingStore();
+  const avatarSource =
+    AVATARS.find((a) => a.id === avatarId)?.source ?? AVATARS[0].source;
 
   const handlePressMenu = () => {
     Alert.alert("Menu", "Menu functionality coming soon");
@@ -21,10 +28,6 @@ export default function ChatHomeScreen() {
 
   const handlePressAddMoney = () => {
     Alert.alert("Add Money", "Add money functionality coming soon");
-  };
-
-  const handlePressProfile = () => {
-    Alert.alert("Profile", "Profile functionality coming soon");
   };
 
   const handlePressRandom = () => {
@@ -47,9 +50,10 @@ export default function ChatHomeScreen() {
         {/* Top Header */}
         <TopHeader
           balance={balance}
+          avatarSource={avatarSource}
           onPressMenu={handlePressMenu}
           onPressAddMoney={handlePressAddMoney}
-          onPressProfile={handlePressProfile}
+          onPressAvatar={() => navigation.navigate("SelectAvatar", { from: "other" })}
         />
 
         {/* Greeting */}
@@ -59,7 +63,7 @@ export default function ChatHomeScreen() {
 
         {/* Promo Banner */}
         <View style={styles.bannerContainer}>
-          <PromoBanner onPressRandom={handlePressRandom} />
+          <PromoBanner mode="text" onPressRandom={handlePressRandom} />
         </View>
 
         {/* Section Title */}

@@ -1,0 +1,4 @@
+-- Enable live message delivery (optional; app also polls every 1.5s without this).
+-- In Supabase Dashboard: Database → Publications → supabase_realtime → add chat_messages
+-- Or run (if your project allows):
+-- ALTER PUBLICATION supabase_realtime ADD TABLE public.chat_messages;

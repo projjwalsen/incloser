@@ -1,34 +1,77 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   SectionList,
   Image,
-  TouchableOpacity,
-  Alert,
+  ActivityIndicator,
 } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import GradientBackground from "../../components/GradientBackground";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
-import { MOCK_HISTORY, type HistoryItem } from "../../constants/mockFriends";
+import { MALE_TAB_BAR_RESERVED_HEIGHT } from "../../navigation/MaleGlassTabBar";
+import { useAuthStore } from "../../store/authStore";
+import {
+  groupSessionHistoryByDate,
+  listSessionHistory,
+  type SessionHistoryItem,
+  type SessionHistorySection,
+} from "../../services/supabase/sessionHistory.service";
+import {
+  formatSessionDuration,
+  formatSessionTime,
+  sessionKindLabel,
+} from "../../utils/sessionDisplay";
+import { inferPeerRoleForViewer, resolvePeerAvatarSource } from "../../utils/peerAvatar";
 
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
+  const sessionUserId = useAuthStore((s) => s.session?.userId ?? null);
+  const [sections, setSections] = useState<SessionHistorySection[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handlePressMore = () => {
-    Alert.alert("More", "More options coming soon");
-  };
+  const listBottomPadding =
+    MALE_TAB_BAR_RESERVED_HEIGHT + Math.max(insets.bottom, 10) + 16;
 
-  const renderHistoryItem = ({ item }: { item: HistoryItem }) => {
-    const { friend, time, duration } = item;
-    const isOnline = friend.status === "online";
-    const isBusy = friend.status === "busy";
+  const loadHistory = useCallback(async () => {
+    if (!sessionUserId) {
+      setSections([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const items = await listSessionHistory(sessionUserId);
+      setSections(groupSessionHistoryByDate(items));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load history");
+      setSections([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [sessionUserId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadHistory();
+    }, [loadHistory])
+  );
+
+  const renderHistoryItem = ({ item }: { item: SessionHistoryItem }) => {
+    const avatarSource = resolvePeerAvatarSource(
+      item.peerAvatarId,
+      inferPeerRoleForViewer("male")
+    );
+    const label = sessionKindLabel(item.sessionKind, item.mode);
 
     return (
       <View style={styles.historyCard}>
-        {/* Time + Duration */}
         <View style={styles.timeRow}>
           <Image
             source={require("../../../assets/images/phone_icon.png")}
@@ -36,98 +79,25 @@ export default function HistoryScreen() {
             resizeMode="contain"
           />
           <Text style={styles.timeText}>
-            {time} • {duration}
+            {formatSessionTime(item.startedAt)} • {formatSessionDuration(item.durationSeconds)}
           </Text>
         </View>
 
-        {/* Friend Info */}
         <View style={styles.friendRow}>
-          {/* Avatar */}
-          <View style={styles.avatarContainer}>
-            <Image
-              source={friend.avatar}
-              style={styles.avatar}
-              resizeMode="cover"
-            />
-            {isOnline && <View style={styles.onlineDot} />}
-          </View>
-
-          {/* Info */}
+          <Image source={avatarSource} style={styles.avatar} resizeMode="cover" />
           <View style={styles.infoContainer}>
-            {/* Name + Verified */}
-            <View style={styles.nameRow}>
-              <Text style={styles.name}>{friend.name}</Text>
-              {friend.verified && (
-                <Image
-                  source={require("../../../assets/images/verified_icon.png")}
-                  style={styles.verifiedIcon}
-                  resizeMode="contain"
-                />
-              )}
-            </View>
-
-            {/* Tags */}
-            <Text style={styles.tags}>{friend.tags.join(" • ")}</Text>
-
-            {/* Age + City */}
-            <Text style={styles.location}>
-              {friend.age} yrs  |  {friend.city}, {friend.state}
-            </Text>
-
-            {/* Languages */}
-            <View style={styles.languagesRow}>
-              <Image
-                source={require("../../../assets/images/language_Icon.png")}
-                style={styles.languageIconImage}
-                resizeMode="contain"
-              />
-              <Text style={styles.languages}>{friend.languages.join(" • ")}</Text>
-            </View>
-
-            {/* Rating + Status */}
-            <View style={styles.bottomRow}>
-              <View style={styles.ratingContainer}>
-                <Text style={styles.starIcon}>⭐</Text>
-                <Text style={styles.rating}>{friend.rating}</Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statusPill,
-                  isOnline && styles.statusPillOnline,
-                  isBusy && styles.statusPillBusy,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.statusDot,
-                    isOnline && styles.statusDotOnline,
-                    isBusy && styles.statusDotBusy,
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.statusText,
-                    isOnline && styles.statusTextOnline,
-                    isBusy && styles.statusTextBusy,
-                  ]}
-                >
-                  {friend.status === "online"
-                    ? "Online"
-                    : friend.status === "busy"
-                    ? "Busy"
-                    : "Offline"}
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.name}>{item.peerName}</Text>
+            <Text style={styles.sessionType}>{label}</Text>
+            {item.amountInr > 0 ? (
+              <Text style={styles.amount}>₹ {item.amountInr.toFixed(2)}</Text>
+            ) : null}
           </View>
-
         </View>
       </View>
     );
   };
 
-  const renderSectionHeader = ({ section }: { section: any }) => (
+  const renderSectionHeader = ({ section }: { section: SessionHistorySection }) => (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{section.dateLabel}</Text>
     </View>
@@ -136,33 +106,41 @@ export default function HistoryScreen() {
   return (
     <GradientBackground>
       <View style={styles.container}>
-        {/* Top Header */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
-          <TouchableOpacity onPress={handlePressMore} style={styles.menuButton}>
-            <Image
-              source={require("../../../assets/images/menu_icon.png")}
-              style={styles.menuIcon}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-
+          <View style={styles.headerSide} />
           <Text style={styles.headerTitle}>History</Text>
-
-          <TouchableOpacity onPress={handlePressMore} style={styles.moreButton}>
-            <Text style={styles.moreIcon}>⋮</Text>
-          </TouchableOpacity>
+          <View style={styles.headerSide} />
         </View>
 
-        {/* History List */}
-        <SectionList
-          sections={MOCK_HISTORY}
-          keyExtractor={(item) => item.id}
-          renderItem={renderHistoryItem}
-          renderSectionHeader={renderSectionHeader}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          stickySectionHeadersEnabled={false}
-        />
+        {loading ? (
+          <View style={styles.centerState}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        ) : error ? (
+          <View style={styles.centerState}>
+            <Text style={styles.emptyText}>{error}</Text>
+          </View>
+        ) : sections.length === 0 ? (
+          <View style={styles.centerState}>
+            <Text style={styles.emptyTitle}>No history yet</Text>
+            <Text style={styles.emptyText}>
+              Your completed calls and chats will appear here.
+            </Text>
+          </View>
+        ) : (
+          <SectionList
+            sections={sections}
+            keyExtractor={(item) => item.id}
+            renderItem={renderHistoryItem}
+            renderSectionHeader={renderSectionHeader}
+            contentContainerStyle={[
+              styles.listContent,
+              { paddingBottom: listBottomPadding },
+            ]}
+            showsVerticalScrollIndicator={false}
+            stickySectionHeadersEnabled={false}
+          />
+        )}
       </View>
     </GradientBackground>
   );
@@ -179,15 +157,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 16,
   },
-  menuButton: {
+  headerSide: {
     width: 40,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
   },
   headerTitle: {
     ...typography.body.large,
@@ -195,20 +166,27 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.text.primary,
   },
-  moreButton: {
-    width: 40,
-    height: 40,
-    justifyContent: "center",
+  centerState: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+    gap: 8,
   },
-  moreIcon: {
-    fontSize: 24,
+  emptyTitle: {
+    ...typography.body.medium,
+    fontSize: 16,
+    fontWeight: "600",
     color: colors.text.primary,
-    fontWeight: "bold",
+  },
+  emptyText: {
+    ...typography.body.small,
+    fontSize: 14,
+    color: colors.text.secondary,
+    textAlign: "center",
   },
   listContent: {
     paddingHorizontal: 24,
-    paddingBottom: 100,
   },
   sectionHeader: {
     paddingVertical: 12,
@@ -225,10 +203,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 2,
@@ -251,38 +226,17 @@ const styles = StyleSheet.create({
   },
   friendRow: {
     flexDirection: "row",
-  },
-  avatarContainer: {
-    width: 70,
-    height: 70,
-    position: "relative",
-    marginRight: 12,
+    alignItems: "center",
+    gap: 12,
   },
   avatar: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-  },
-  onlineDot: {
-    position: "absolute",
-    bottom: 2,
-    right: 2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: colors.background.white,
-    backgroundColor: "#10B981",
+    width: 56,
+    height: 56,
+    borderRadius: 28,
   },
   infoContainer: {
     flex: 1,
-    justifyContent: "space-between",
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginBottom: 2,
+    gap: 2,
   },
   name: {
     ...typography.body.medium,
@@ -290,93 +244,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.text.primary,
   },
-  verifiedIcon: {
-    width: 16,
-    height: 16,
-  },
-  tags: {
+  sessionType: {
     ...typography.body.small,
-    fontSize: 12,
-    color: colors.text.secondary,
-    marginBottom: 2,
-  },
-  location: {
-    ...typography.body.small,
-    fontSize: 11,
-    color: colors.text.secondary,
-    marginBottom: 2,
-  },
-  languagesRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginBottom: 4,
-  },
-  languageIconImage: {
-    width: 12,
-    height: 12,
-  },
-  languages: {
-    ...typography.body.small,
-    fontSize: 11,
+    fontSize: 13,
     color: colors.text.secondary,
   },
-  bottomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  ratingContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  starIcon: {
-    fontSize: 12,
-  },
-  rating: {
+  amount: {
     ...typography.body.small,
     fontSize: 12,
     fontWeight: "600",
-    color: colors.text.primary,
-  },
-  statusPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-    backgroundColor: "#F3F4F6",
-  },
-  statusPillOnline: {
-    backgroundColor: "#ECFDF5",
-  },
-  statusPillBusy: {
-    backgroundColor: "#FEF2F2",
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#9CA3AF",
-  },
-  statusDotOnline: {
-    backgroundColor: "#10B981",
-  },
-  statusDotBusy: {
-    backgroundColor: "#EF4444",
-  },
-  statusText: {
-    ...typography.body.small,
-    fontSize: 11,
-    fontWeight: "500",
-    color: "#6B7280",
-  },
-  statusTextOnline: {
-    color: "#10B981",
-  },
-  statusTextBusy: {
-    color: "#EF4444",
+    color: colors.primary,
+    marginTop: 2,
   },
 });

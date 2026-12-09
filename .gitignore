@@ -13,6 +13,8 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+credentials.json
+.eas-credentials/
 *.p8
 *.p12
 *.key
@@ -31,7 +33,11 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+
+# Local Android release artifacts (use EAS / Play Console for distribution)
+/builds/
 
 # typescript
 *.tsbuildinfo
@@ -39,3 +45,4 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+.vercel

@@ -1,0 +1,141 @@
+{
+  // ---------------------------------------------------------------------------
+  // File watchers — critical on Mac when Next.js writes to .next/dev (~1GB+)
+  // ---------------------------------------------------------------------------
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/.turbo/**": true,
+    "**/dist/**": true,
+    "**/build/**": true,
+    "**/.expo/**": true,
+    "**/ios/**": true,
+    "**/android/**": true,
+    "**/coverage/**": true,
+    "**/.vercel/**": true,
+    "**/.cache/**": true,
+    "**/.npm/**": true,
+    "**/.pnpm-store/**": true,
+    "**/.yarn/**": true,
+    "**/.parcel-cache/**": true,
+    "**/.swc/**": true,
+    "**/supabase/.temp/**": true,
+    "**/logs/**": true,
+    "**/*.log": true,
+    "**/*.tsbuildinfo": true
+  },
+
+  // ---------------------------------------------------------------------------
+  // Search / explorer — less UI work, faster Cmd+P
+  // ---------------------------------------------------------------------------
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.turbo": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.expo": true,
+    "**/ios": true,
+    "**/android": true,
+    "**/coverage": true,
+    "**/.cache": true,
+    "**/logs": true,
+    "**/*.log": true,
+    "**/package-lock.json": true,
+    "**/*.tsbuildinfo": true
+  },
+  "search.followSymlinks": false,
+  "files.exclude": {
+    "**/.git": true,
+    "**/.next": true,
+    "**/dist": true,
+    "**/coverage": true,
+    "**/*.tsbuildinfo": true
+  },
+
+  // ---------------------------------------------------------------------------
+  // TypeScript — 4 tsconfigs in this repo; cap memory & limit auto-scanning
+  // ---------------------------------------------------------------------------
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "typescript.tsserver.maxTsServerMemory": 2048,
+  "typescript.tsserver.useSyntaxServer": "auto",
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false,
+  "typescript.preferences.includePackageJsonAutoImports": "off",
+  "typescript.suggest.autoImports": false,
+  "typescript.surveys.enabled": false,
+  "typescript.tsserver.watchOptions": {
+    "watchFile": "useFsEvents",
+    "watchDirectory": "useFsEvents",
+    "fallbackPolling": "dynamicPriority",
+    "synchronousWatchDirectory": false,
+    "excludeDirectories": [
+      "**/node_modules",
+      "**/.next",
+      "**/dist",
+      "**/build",
+      "**/.expo",
+      "**/coverage",
+      "**/.git"
+    ]
+  },
+
+  // ---------------------------------------------------------------------------
+  // JavaScript — use TS project only (avoids duplicate validation)
+  // ---------------------------------------------------------------------------
+  "javascript.validate.enable": false,
+
+  // ---------------------------------------------------------------------------
+  // ESLint — scope to packages, not entire monorepo at once
+  // ---------------------------------------------------------------------------
+  "eslint.workingDirectories": [
+    { "directory": "admin-web", "changeProcessCWD": true },
+    { "directory": "admin-backend", "changeProcessCWD": true },
+    { "directory": ".", "changeProcessCWD": true }
+  ],
+  "eslint.probe": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.run": "onType",
+
+  // ---------------------------------------------------------------------------
+  // Editor / Git — lower steady-state RAM on Mac
+  // ---------------------------------------------------------------------------
+  "editor.minimap.enabled": false,
+  "editor.largeFileOptimizations": true,
+  "editor.codeLens": false,
+  "editor.inlayHints.enabled": "offUnlessPressed",
+  "editor.quickSuggestions": {
+    "strings": false
+  },
+  "diffEditor.renderSideBySide": false,
+  "git.autorefresh": false,
+  "git.untrackedChanges": "hidden",
+  "extensions.autoUpdate": false,
+  "files.maxMemoryForLargeFilesMB": 64,
+  "files.trimTrailingWhitespace": true,
+
+  // ---------------------------------------------------------------------------
+  // Tailwind (admin-web) — do not scan vendor/build trees
+  // ---------------------------------------------------------------------------
+  "tailwindCSS.experimental.configFile": "admin-web/app/globals.css",
+  "tailwindCSS.files.exclude": [
+    "**/.git/**",
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**"
+  ],
+
+  // ---------------------------------------------------------------------------
+  // Cursor — reduce background work (inherits VS Code file excludes above)
+  // ---------------------------------------------------------------------------
+  "cursor.general.enableShadowWorkspace": false
+}

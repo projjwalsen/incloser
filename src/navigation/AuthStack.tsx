@@ -25,38 +25,45 @@ import NextStepPlaceholderScreen from "../screens/profile/NextStepPlaceholderScr
 
 // Male Home (Tabs)
 import MaleHomeTabs from "./MaleHomeTabs";
+import MaleWalletTopUpScreen from "../screens/maleHome/MaleWalletTopUpScreen";
+import FemaleHomeLazy from "./FemaleHomeLazy";
+import FemaleCallActiveScreen from "../screens/femaleHome/FemaleCallActiveScreen";
+import FemaleChatActiveScreen from "../screens/femaleHome/FemaleChatActiveScreen";
+import MaleOutgoingCallScreen from "../screens/call/MaleOutgoingCallScreen";
+import FemaleIncomingCallScreen from "../screens/call/FemaleIncomingCallScreen";
+import ActiveCallScreen from "../screens/call/ActiveCallScreen";
+import VideoCallPrepScreen from "../screens/call/VideoCallPrepScreen";
+import MaleOutgoingChatScreen from "../screens/chat/MaleOutgoingChatScreen";
+import FemaleIncomingChatScreen from "../screens/chat/FemaleIncomingChatScreen";
+import ActiveChatScreen from "../screens/chat/ActiveChatScreen";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
-export default function AuthStack() {
+type AuthStackProps = {
+  initialRouteName?: keyof AuthStackParamList;
+};
+
+export default function AuthStack({
+  initialRouteName = "Welcome",
+}: AuthStackProps) {
   return (
     <Stack.Navigator
-      initialRouteName="Welcome"
+      initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
       }}
     >
-      {/* =========================
-          COMMON ONBOARDING
-         ========================= */}
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Phone" component={PhoneScreen} />
       <Stack.Screen name="Otp" component={OtpScreen} />
       <Stack.Screen name="Gender" component={GenderScreen} />
 
-      {/* =========================
-          MALE ONBOARDING FLOW
-         ========================= */}
       <Stack.Screen name="CreateProfile" component={CreateProfileScreen} />
       <Stack.Screen name="SelectAvatar" component={SelectAvatarScreen} />
       <Stack.Screen name="SelectLanguage" component={SelectLanguageScreen} />
 
-      {/* =========================
-          FEMALE ONBOARDING FLOW
-         ========================= */}
       <Stack.Screen name="FemaleCreateProfile" component={FemaleCreateProfileScreen} />
       <Stack.Screen name="FemaleSelectAvatar" component={FemaleSelectAvatarScreen} />
-      {/* Primary language screen is shared (SelectLanguage) */}
       <Stack.Screen
         name="SelectSecondaryLanguage"
         component={SelectSecondaryLanguageScreen}
@@ -70,14 +77,59 @@ export default function AuthStack() {
         component={AudioVerificationSubmitScreen}
       />
 
-      {/* =========================
-          MALE HOME (CHAT/CALL/HISTORY)
-         ========================= */}
       <Stack.Screen name="MaleHome" component={MaleHomeTabs} />
+      <Stack.Screen
+        name="MaleWalletTopUp"
+        component={MaleWalletTopUpScreen}
+        options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="MaleOutgoingCall"
+        component={MaleOutgoingCallScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="FemaleIncomingCall"
+        component={FemaleIncomingCallScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="VideoCallPrep"
+        component={VideoCallPrepScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="ActiveCall"
+        component={ActiveCallScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="MaleOutgoingChat"
+        component={MaleOutgoingChatScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="FemaleIncomingChat"
+        component={FemaleIncomingChatScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="ActiveChat"
+        component={ActiveChatScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen name="FemaleHome" component={FemaleHomeLazy} />
+      <Stack.Screen
+        name="FemaleCallActive"
+        component={FemaleCallActiveScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
+      <Stack.Screen
+        name="FemaleChatActive"
+        component={FemaleChatActiveScreen}
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
 
-      {/* =========================
-          TEMP / NEXT STEPS
-         ========================= */}
       <Stack.Screen name="NextStepPlaceholder" component={NextStepPlaceholderScreen} />
     </Stack.Navigator>
   );

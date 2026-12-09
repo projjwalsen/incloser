@@ -2,7 +2,7 @@
 # Point the React Native debug app at Metro on your Mac (Wi‑Fi, no USB reverse).
 set -euo pipefail
 
-PKG="com.projjwal09.incloser"
+PKG="com.Incloser"
 PREFS="com.facebook.react.devsupport_preferences"
 
 IP="${1:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)}"

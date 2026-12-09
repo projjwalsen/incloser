@@ -51,6 +51,8 @@ export type UpsertFemaleProfilePayload = {
   isAdultConfirmed: boolean;
   audioVerificationUrl: string;
   audioVerificationDurationSec: number;
+  /** Optional 6-char agency referral code */
+  agencyCode?: string | null;
 };
 
 export async function upsertFemaleProfile(payload: UpsertFemaleProfilePayload): Promise<void> {
@@ -59,7 +61,22 @@ export async function upsertFemaleProfile(payload: UpsertFemaleProfilePayload): 
     throw new Error("Supabase is not configured.");
   }
 
-  const row = {
+  let agencyId: string | null = null;
+  const code = payload.agencyCode?.trim() ?? "";
+  if (code) {
+    const { data, error: agencyError } = await supabase.rpc("resolve_agency_by_code", {
+      p_code: code,
+    });
+    if (agencyError) {
+      throw new Error(agencyError.message || "Failed to resolve agency code.");
+    }
+    if (!data) {
+      throw new Error("Invalid agency code. Leave blank if you do not have one.");
+    }
+    agencyId = data as string;
+  }
+
+  const row: Record<string, unknown> = {
     user_id: payload.userId,
     nickname: payload.nickname,
     avatar_id: payload.avatarId,
@@ -75,6 +92,10 @@ export async function upsertFemaleProfile(payload: UpsertFemaleProfilePayload): 
     audio_verification_duration_sec: payload.audioVerificationDurationSec,
     verification_status: "pending" as const,
   };
+
+  if (agencyId) {
+    row.agency_id = agencyId;
+  }
 
   const { error } = await supabase.from("female_profiles").upsert(row, {
     onConflict: "user_id",
