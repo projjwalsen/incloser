@@ -18,7 +18,8 @@
     "build:apk:preview": "eas build --platform android --profile preview",
     "build:apk": "eas build --platform android --profile production-apk",
     "build:aab": "eas build --platform android --profile production",
-    "build:android": "bash scripts/build-android.sh"
+    "build:android": "bash scripts/build-android.sh",
+    "vercel-build": "npm install --prefix shared-types && npm install --prefix admin-backend && npm --prefix admin-backend run build && npm install --prefix admin-web && npm --prefix admin-web run build"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.2.3",
