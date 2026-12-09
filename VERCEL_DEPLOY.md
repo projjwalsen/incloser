@@ -33,6 +33,18 @@ Redeploy after changing env vars.
 - Build log shows `next build` and route `/finance/topup-packages`.
 - Live: `https://incloser.vercel.app/finance/topup-packages`
 
+## Still 404 but Root Directory is `admin-web`?
+
+Production is almost certainly an **older successful deployment** (from before `topup-packages` existed).
+
+1. **Deployments** tab → find the latest **`main`** build for commit `51b7673` or newer.
+2. If **Failed** → open logs; fix install/build (need `Include files outside the root directory` **Enabled**).
+3. If **Ready** but not Production → **Promote to Production**.
+4. If no new build after git push → **Redeploy** latest `main`, **disable build cache**.
+5. In the log, search for `topup-packages` in the Next.js route list.
+
+**Framework settings:** leave per-field overrides **Off** so `admin-web/vercel.json` install command (shared-types + admin-backend) is used.
+
 ## If auto-deploy did not run after `git push`
 
 Force push can skip webhooks. Use **Deployments → Redeploy** on the latest `main` commit (`5dde263` or newer).
