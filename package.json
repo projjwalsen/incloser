@@ -14,6 +14,8 @@
     "dev:client:android": "expo start --android --dev-client",
     "dev:client:ios": "expo start --ios --dev-client",
     "dev:clear": "expo start -c",
+    "dev:expo-go": "node scripts/start-expo-go.js --clear",
+    "dev:tunnel": "expo start --tunnel --clear",
     "dev:review": "expo start --dev-client --host lan --scheme incloser -c",
     "build:apk:preview": "eas build --platform android --profile preview",
     "build:apk": "eas build --platform android --profile production-apk",

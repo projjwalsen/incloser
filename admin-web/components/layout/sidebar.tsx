@@ -54,6 +54,7 @@ type NavSingle = {
 
 const navStructure: (NavSingle | NavGroup)[] = [
   { kind: "link", href: "/dashboard", label: "Dashboard", icon: Home },
+  { kind: "link", href: "/analytics", label: "Live & ranks", icon: LineChart },
   {
     kind: "group",
     id: "all-user",
@@ -106,8 +107,9 @@ const navStructure: (NavSingle | NavGroup)[] = [
     icon: Images,
     items: [
       { href: "/cms/banners", label: "Banner", icon: Images },
-      { href: "/cms/female-tutorials", label: "Model videos", icon: Images },
+      { href: "/cms/female-tutorials", label: "Tutorial videos", icon: Images },
       { href: "/cms/notice-board", label: "Notice board", icon: Images },
+      { href: "/cms/model-tiers", label: "Model tiers", icon: Sparkles },
       { href: "/cms/audio-verification-scripts", label: "Voice scripts", icon: Images },
       { href: "/cms/avatars", label: "Avatars", icon: CircleUserRound },
       { href: "/cms/faq", label: "FAQ", icon: HelpCircle },

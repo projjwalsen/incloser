@@ -31,6 +31,7 @@ export const MODELS_READ_ROLES: AdminRole[] = [
   "operations_admin",
   "verification_admin",
   "moderator",
+  "finance_admin",
 ];
 
 /** Safety / trust reports from the mobile app. */
@@ -42,6 +43,9 @@ export const SAFETY_REPORTS_ROLES: AdminRole[] = [
 
 /** Only super admins manage CMS staff accounts. */
 export const ADMIN_USER_MANAGER_ROLES: AdminRole[] = ["super_admin"];
+
+/** Manual wallet credits (prize / adjustment) on model accounts. */
+export const WALLET_PRIZE_CREDIT_ROLES: AdminRole[] = ["super_admin", "finance_admin"];
 
 export function assertAdminRole(role: string): AdminRole {
   if (!ADMIN_ROLES.has(role)) {

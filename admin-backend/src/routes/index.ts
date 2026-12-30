@@ -8,6 +8,7 @@ import { agencyAuthRoutes, agencyPortalRoutes } from "./modules/agencyPortal.rou
 import { auditLogsRoutes } from "./modules/audit-logs.routes.js";
 import { authRoutes } from "./modules/auth.routes.js";
 import { cmsRoutes } from "./modules/cms.routes.js";
+import { analyticsRoutes } from "./modules/analytics.routes.js";
 import { dashboardRoutes } from "./modules/dashboard.routes.js";
 import { financeRoutes } from "./modules/finance.routes.js";
 import { modelsRoutes } from "./modules/models.routes.js";
@@ -40,8 +41,12 @@ adminRouter.get("/", (_req, res) => {
       "/admin-users",
       "/agency-auth/login",
       "/agency-portal/dashboard",
+      "/analytics/live",
+      "/analytics/leaderboards",
+      "/analytics/presence-report",
       "/dashboard/summary",
       "/users",
+      "/models/:id/wallet/credit",
       "/models",
       "/verification/profile",
       "/verification/audio",
@@ -57,6 +62,7 @@ adminRouter.get("/", (_req, res) => {
       "/cms/avatars",
       "/cms/female-tutorials",
       "/cms/notice-board",
+      "/cms/model-tiers",
       "/cms/audio-verification-scripts",
       "/settings",
       "/safety/reports",
@@ -67,6 +73,7 @@ adminRouter.get("/", (_req, res) => {
   });
 });
 
+adminRouter.use(requireRole("super_admin", "moderator", "finance_admin", "operations_admin"), analyticsRoutes);
 adminRouter.use(dashboardRoutes);
 /** Per-route RBAC — mount before blanket `requireRole` stacks so staff roles are not blocked. */
 adminRouter.use(agenciesRoutes);

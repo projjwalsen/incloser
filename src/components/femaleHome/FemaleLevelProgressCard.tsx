@@ -2,71 +2,85 @@ import React from "react";
 import { View, Text, StyleSheet, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import type { ModelTierDefinition, ModelTierProgress } from "@incloser/shared-types";
 import { colors } from "../../theme/colors";
 import { Pressable } from "../HapticPressable";
 
-export type ModelTier = "bronze" | "silver" | "gold";
-
 type FemaleLevelProgressCardProps = {
-  tier?: ModelTier;
-  completedCalls?: number;
-  targetCalls?: number;
-  badgeLabel?: string;
+  progress: ModelTierProgress | null;
   onPressProgress?: () => void;
 };
 
-const TIER_THEME: Record<
-  ModelTier,
-  {
-    label: string;
-    cardGradient: [string, string, string];
-    barGradient: [string, string, string];
-    accent: string;
-    shadow: string;
-    trophyColor: string;
-  }
-> = {
-  bronze: {
-    label: "BRONZE",
-    cardGradient: ["#6B4423", "#A97142", "#CD9B5C"],
-    barGradient: ["#F0D5B8", "#CD9B5C", "#A97142"],
-    accent: "#A97142",
-    shadow: "#6B4423",
-    trophyColor: "#E8C19A",
-  },
-  silver: {
-    label: "SILVER",
-    cardGradient: ["#64748B", "#94A3B8", "#CBD5E1"],
-    barGradient: ["#E2E8F0", "#94A3B8", "#64748B"],
-    accent: "#64748B",
-    shadow: "#475569",
-    trophyColor: "#E2E8F0",
-  },
-  gold: {
-    label: "GOLD",
-    cardGradient: ["#B45309", "#D97706", "#FBBF24"],
-    barGradient: ["#FDE68A", "#FBBF24", "#D97706"],
-    accent: "#B45309",
-    shadow: "#92400E",
-    trophyColor: "#FDE68A",
-  },
-};
+function gradientTuple(colors: string[]): [string, string, ...string[]] {
+  if (colors.length >= 2) return colors as [string, string, ...string[]];
+  return ["#6B4423", "#A97142", "#CD9B5C"];
+}
 
-export function FemaleLevelProgressCard({
-  tier = "bronze",
-  completedCalls = 8,
-  targetCalls = 10,
-  badgeLabel = "Silver category",
-  onPressProgress,
-}: FemaleLevelProgressCardProps) {
-  const theme = TIER_THEME[tier];
-  const remaining = Math.max(0, targetCalls - completedCalls);
-  const progress = Math.min(1, completedCalls / Math.max(targetCalls, 1));
+function pickTheme(tier: ModelTierDefinition | null) {
+  if (!tier) {
+    return {
+      label: "BRONZE",
+      cardGradient: ["#6B4423", "#A97142", "#CD9B5C"] as [string, string, string],
+      barGradient: ["#F0D5B8", "#CD9B5C", "#A97142"] as [string, string, string],
+      accent: "#A97142",
+      shadow: "#6B4423",
+      trophyColor: "#E8C19A",
+    };
+  }
+  const card = gradientTuple(tier.cardGradient);
+  const bar = gradientTuple(tier.barGradient);
+  return {
+    label: tier.displayName.toUpperCase(),
+    cardGradient: card,
+    barGradient: bar.slice(0, 3) as [string, string, string],
+    accent: tier.accent,
+    shadow: tier.shadowColor,
+    trophyColor: tier.trophyColor,
+  };
+}
+
+function buildMessage(progress: ModelTierProgress) {
+  const tierName = progress.currentTier?.displayName ?? "Bronze";
+  if (!progress.nextTier) {
+    return {
+      title: `Top tier — ${tierName} 💎`,
+      body: "You've unlocked the highest rank. Keep shining!",
+    };
+  }
+  const remaining = Math.max(0, progress.nextTier.minLifetimeCalls - progress.lifetimeCalls);
+  return {
+    title: "You're doing great! 🔥",
+    body: `Only ${remaining.toLocaleString()} more lifetime call${
+      remaining === 1 ? "" : "s"
+    } to unlock ${progress.nextTier.displayName}`,
+  };
+}
+
+export function FemaleLevelProgressCard({ progress, onPressProgress }: FemaleLevelProgressCardProps) {
+  if (!progress) {
+    return null;
+  }
+
+  const theme = pickTheme(progress.currentTier);
+  const message = buildMessage(progress);
+  const completedInBracket = progress.progressCalls;
+  const targetInBracket = progress.progressTargetCalls;
+  const ratio = progress.nextTier ? progress.progressRatio : 1;
 
   return (
     <LinearGradient
-      colors={theme.cardGradient}
-      locations={[0, 0.45, 1]}
+      colors={
+        theme.cardGradient.length >= 2
+          ? theme.cardGradient
+          : (["#6B4423", "#A97142", "#CD9B5C"] as [string, string, string])
+      }
+      locations={
+        theme.cardGradient.length >= 4
+          ? [0, 0.33, 0.66, 1]
+          : theme.cardGradient.length === 3
+            ? [0, 0.45, 1]
+            : [0, 1]
+      }
       start={{ x: 0, y: 0.5 }}
       end={{ x: 1, y: 0.5 }}
       style={styles.card}
@@ -77,10 +91,8 @@ export function FemaleLevelProgressCard({
           <Text style={styles.tierText}>{theme.label}</Text>
         </View>
         <View style={styles.messageCol}>
-          <Text style={styles.messageTitle}>You&apos;re doing great! 🔥</Text>
-          <Text style={styles.messageBody}>
-            Only {remaining} more call{remaining === 1 ? "" : "s"} to unlock {badgeLabel}
-          </Text>
+          <Text style={styles.messageTitle}>{message.title}</Text>
+          <Text style={styles.messageBody}>{message.body}</Text>
         </View>
         <Pressable style={[styles.progressBtn, { shadowColor: theme.shadow }]} onPress={onPressProgress}>
           <Text style={[styles.progressBtnText, { color: theme.accent }]}>View Progress</Text>
@@ -94,11 +106,14 @@ export function FemaleLevelProgressCard({
             colors={theme.barGradient}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
-            style={[styles.barFill, { width: `${Math.max(progress * 100, progress > 0 ? 4 : 0)}%` }]}
+            style={[styles.barFill, { width: `${Math.max(ratio * 100, ratio > 0 ? 4 : 0)}%` }]}
           />
         </View>
         <Text style={styles.barLabel}>
-          {completedCalls} / {targetCalls} Calls
+          {progress.nextTier
+            ? `${completedInBracket.toLocaleString()} / ${targetInBracket.toLocaleString()}`
+            : progress.lifetimeCalls.toLocaleString()}{" "}
+          Calls
         </Text>
       </View>
     </LinearGradient>

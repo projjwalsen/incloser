@@ -10,20 +10,26 @@ export type MaleTransactionItem = {
   direction: "credit" | "debit";
 };
 
+export type ModelLedgerFilterMode = "all" | "video" | "voice" | "chat" | "prize";
+
 export type ModelLedgerItem = {
   id: string;
   occurredAt: string;
-  filterMode: "all" | "video" | "voice" | "chat";
+  filterMode: ModelLedgerFilterMode;
   title: string;
   peerName: string;
   durationMinutes: number;
   sessionId: string | null;
   amountInr: number;
+  /** Prize / bonus reason from admin credit. */
+  subtitle?: string | null;
 };
 
 export type ModelLedgerSummary = {
   totalTalktimeMinutes: number;
   redeemableBalanceInr: number;
+  /** Lifetime admin prize / bonus credits (INR). */
+  totalPrizeMoneyInr: number;
 };
 
 function mapMaleTransaction(row: Record<string, unknown>): MaleTransactionItem {
@@ -40,10 +46,11 @@ function mapMaleTransaction(row: Record<string, unknown>): MaleTransactionItem {
 
 function mapModelLedgerRow(row: Record<string, unknown>): ModelLedgerItem {
   const filterRaw = String(row.filter_mode ?? "all");
-  const filterMode =
+  const filterMode: ModelLedgerFilterMode =
     filterRaw === "video" ||
     filterRaw === "voice" ||
     filterRaw === "chat" ||
+    filterRaw === "prize" ||
     filterRaw === "all"
       ? filterRaw
       : "all";
@@ -57,6 +64,7 @@ function mapModelLedgerRow(row: Record<string, unknown>): ModelLedgerItem {
     durationMinutes: Number(row.duration_minutes ?? 0),
     sessionId: row.session_id != null ? String(row.session_id) : null,
     amountInr: Number(row.amount_inr ?? 0),
+    subtitle: row.subtitle != null ? String(row.subtitle) : null,
   };
 }
 
@@ -80,6 +88,11 @@ export async function listMaleTransactions(
   return data.map((row) => mapMaleTransaction(row as Record<string, unknown>));
 }
 
+async function sumPrizeMoneyFromLedger(userId: string): Promise<number> {
+  const rows = await listModelLedger(userId, "prize", 500);
+  return rows.reduce((sum, row) => sum + row.amountInr, 0);
+}
+
 export async function fetchModelLedgerSummary(
   userId: string
 ): Promise<ModelLedgerSummary> {
@@ -93,15 +106,33 @@ export async function fetchModelLedgerSummary(
   }
 
   const row = (data ?? {}) as Record<string, unknown>;
+  const talk = Number(row.totalTalktimeMinutes ?? row.total_talktime_minutes ?? 0);
+  const balance = Number(row.redeemableBalanceInr ?? row.redeemable_balance_inr ?? 0);
+  let prizeTotal = Number(row.totalPrizeMoneyInr ?? row.total_prize_money_inr ?? 0);
+
+  const rpcHasPrizeField =
+    row.totalPrizeMoneyInr != null || row.total_prize_money_inr != null;
+
+  // Old DB functions omit totalPrizeMoneyInr; prize lines still appear via list_model_ledger_public.
+  if (!rpcHasPrizeField || prizeTotal <= 0) {
+    try {
+      const fromLedger = await sumPrizeMoneyFromLedger(userId);
+      prizeTotal = Math.max(prizeTotal, fromLedger);
+    } catch {
+      // keep RPC value
+    }
+  }
+
   return {
-    totalTalktimeMinutes: Number(row.totalTalktimeMinutes ?? 0),
-    redeemableBalanceInr: Number(row.redeemableBalanceInr ?? 0),
+    totalTalktimeMinutes: talk,
+    redeemableBalanceInr: balance,
+    totalPrizeMoneyInr: prizeTotal,
   };
 }
 
 export async function listModelLedger(
   userId: string,
-  filter: "all" | "video" | "voice" | "chat" = "all",
+  filter: ModelLedgerFilterMode = "all",
   limit = 50,
   offset = 0
 ): Promise<ModelLedgerItem[]> {

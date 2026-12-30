@@ -17,8 +17,13 @@ import {
   type ModelLedgerSummary,
 } from "../../services/supabase/walletHistory.service";
 import { formatLedgerDate, formatSessionTime } from "../../utils/sessionDisplay";
+import {
+  modelLedgerLineMeta,
+  modelLedgerLineTitle,
+} from "../../utils/modelLedgerDisplay";
+import type { ModelLedgerFilterMode } from "../../services/supabase/walletHistory.service";
 
-type LedgerFilter = "all" | "video" | "voice" | "chat";
+type LedgerFilter = ModelLedgerFilterMode;
 
 type FemaleEarningsWalletTabProps = {
   userId: string | null;
@@ -53,6 +58,7 @@ function ledgerIcon(mode: ModelLedgerItem["filterMode"]) {
   if (mode === "video") return "videocam" as const;
   if (mode === "voice") return "call" as const;
   if (mode === "chat") return "chatbubble" as const;
+  if (mode === "prize") return "trophy" as const;
   return "wallet" as const;
 }
 
@@ -60,6 +66,7 @@ function ledgerIconColor(mode: ModelLedgerItem["filterMode"]) {
   if (mode === "video") return "#7C3AED";
   if (mode === "voice") return colors.primary;
   if (mode === "chat") return "#3B82F6";
+  if (mode === "prize") return "#D97706";
   return colors.femaleHome.onSurfaceVariant;
 }
 
@@ -90,6 +97,13 @@ export function FemaleEarningsWalletTab({
       setLedgerLoading(false);
     }
   }, [userId]);
+
+  const prizeKpiInr = useMemo(() => {
+    const fromRows = ledgerRows
+      .filter((row) => row.filterMode === "prize")
+      .reduce((sum, row) => sum + row.amountInr, 0);
+    return Math.max(summary.totalPrizeMoneyInr, fromRows);
+  }, [ledgerRows, summary.totalPrizeMoneyInr]);
 
   useEffect(() => {
     void loadLedger();
@@ -179,13 +193,11 @@ export function FemaleEarningsWalletTab({
             value: String(callsReceived || stats.callsReceivedToday),
           },
           {
-            icon: "calendar-outline" as const,
-            color: "#3B82F6",
-            bg: "rgba(59, 130, 246, 0.12)",
-            label: "Days Active",
-            value: String(
-              new Set(monthRows.map((r) => new Date(r.occurredAt).toDateString())).size
-            ),
+            icon: "trophy-outline" as const,
+            color: "#D97706",
+            bg: "rgba(217, 119, 6, 0.12)",
+            label: "Prize money",
+            value: formatInr(prizeKpiInr),
           },
         ].map((item) => (
           <View key={item.label} style={styles.quickStatCard}>
@@ -209,6 +221,7 @@ export function FemaleEarningsWalletTab({
             { key: "video" as const, label: "Video", icon: "videocam-outline" as const },
             { key: "voice" as const, label: "Voice", icon: "call-outline" as const },
             { key: "chat" as const, label: "Chat", icon: "chatbubble-outline" as const },
+            { key: "prize" as const, label: "Prize", icon: "trophy-outline" as const },
           ] as const
         ).map((chip) => {
           const active = activeFilter === chip.key;
@@ -271,12 +284,11 @@ export function FemaleEarningsWalletTab({
                   />
                 </View>
                 <View style={styles.txnBody}>
-                  <Text style={styles.txnTitle} numberOfLines={1}>
-                    {item.title} with {item.peerName}
+                  <Text style={styles.txnTitle} numberOfLines={2}>
+                    {modelLedgerLineTitle(item)}
                   </Text>
-                  <Text style={styles.txnMeta}>
-                    {item.durationMinutes > 0 ? `${item.durationMinutes} min` : "—"} ·{" "}
-                    {formatSessionTime(item.occurredAt)}
+                  <Text style={styles.txnMeta} numberOfLines={2}>
+                    {modelLedgerLineMeta(item, formatSessionTime)}
                   </Text>
                 </View>
                 <Text style={styles.txnAmount}>+ {formatInr(item.amountInr)}</Text>
@@ -346,10 +358,12 @@ const styles = StyleSheet.create({
   },
   filterRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   filterChip: {
-    flex: 1,
+    minWidth: "18%",
+    flexGrow: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

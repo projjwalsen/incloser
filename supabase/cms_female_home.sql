@@ -1,5 +1,5 @@
 -- Female home CMS: tutorial videos + notice board (admin-backend + mobile public RPCs).
--- Create storage bucket `cms-media` in Supabase Dashboard (public read) before uploading thumbnails.
+-- Before uploading images in admin CMS, run supabase/cms_media_storage.sql (creates `cms-media` bucket).
 
 create table if not exists public.female_tutorial_videos (
   id text primary key,

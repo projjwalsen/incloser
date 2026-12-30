@@ -6,17 +6,15 @@ import {
   ScrollView,
   Dimensions,
   Image,
-  Alert,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
 import { Pressable } from "../HapticPressable";
-import {
-  FEMALE_NOTICE_PLACEHOLDERS,
-  type FemaleNoticeItem,
-} from "../../constants/femaleHomeContent";
+import type { FemaleNoticeItem } from "../../constants/femaleHomeContent";
+import { resolveGrowthTipIcon } from "../../utils/growthTipIcons";
+import { GrowthTipDetailModal } from "./GrowthTipDetailModal";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const CARD_WIDTH = SCREEN_WIDTH - 32;
@@ -32,15 +30,17 @@ type NoticeBoardCarouselProps = {
 };
 
 export function NoticeBoardCarousel({
-  items = FEMALE_NOTICE_PLACEHOLDERS,
+  items = [],
   layout = "default",
 }: NoticeBoardCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [detailItem, setDetailItem] = useState<FemaleNoticeItem | null>(null);
   const isHome = layout === "home";
 
-  const handlePress = (item: FemaleNoticeItem) => {
-    Alert.alert(item.title, item.subtitle ?? "More details coming soon.");
-  };
+  if (items.length === 0) return null;
+
+  const openDetail = (item: FemaleNoticeItem) => setDetailItem(item);
+  const closeDetail = () => setDetailItem(null);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
@@ -48,6 +48,10 @@ export function NoticeBoardCarousel({
     const idx = Math.round(x / cardStep);
     setActiveIndex(Math.max(0, Math.min(items.length - 1, idx)));
   };
+
+  const renderModal = (
+    <GrowthTipDetailModal item={detailItem} visible={detailItem !== null} onClose={closeDetail} />
+  );
 
   if (isHome) {
     return (
@@ -57,9 +61,6 @@ export function NoticeBoardCarousel({
             <Ionicons name="bulb-outline" size={18} color={GROWTH_GREEN} />
             <Text style={styles.homeHeaderTitle}>Growth Tips</Text>
           </View>
-          <Pressable hitSlop={8}>
-            <Text style={styles.viewAll}>View All</Text>
-          </Pressable>
         </View>
         <ScrollView
           horizontal
@@ -71,37 +72,34 @@ export function NoticeBoardCarousel({
           snapToAlignment="start"
           contentContainerStyle={styles.homeScrollContent}
         >
-          {items.map((item) => (
-            <Pressable
-              key={item.id}
-              style={[styles.homeCard, { width: HOME_CARD_WIDTH }]}
-              onPress={() => handlePress(item)}
-            >
-              {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={styles.homeBannerImage} resizeMode="cover" />
-              ) : (
-                <View style={styles.homeIconWrap}>
-                  <Ionicons name="trending-up" size={22} color={GROWTH_GREEN} />
-                </View>
-              )}
-              <View style={styles.homeTextCol}>
-                <Text style={styles.homeCardTitle} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                {item.subtitle ? (
-                  <Text style={styles.homeCardSubtitle} numberOfLines={3}>
-                    {item.subtitle}
+          {items.map((item) => {
+            const iconName = resolveGrowthTipIcon(item.iconKey);
+            const ctaLabel = item.cardCtaLabel?.trim() || "Learn more";
+            return (
+              <View key={item.id} style={[styles.homeCard, { width: HOME_CARD_WIDTH }]}>
+                {item.imageUrl ? (
+                  <Image source={{ uri: item.imageUrl }} style={styles.homeBannerImage} resizeMode="cover" />
+                ) : (
+                  <View style={[styles.homeIconWrap, { backgroundColor: `${item.accent}22` }]}>
+                    <Ionicons name={iconName} size={22} color={item.accent} />
+                  </View>
+                )}
+                <View style={styles.homeTextCol}>
+                  <Text style={styles.homeCardTitle} numberOfLines={2}>
+                    {item.title}
                   </Text>
-                ) : null}
+                  {item.subtitle ? (
+                    <Text style={styles.homeCardSubtitle} numberOfLines={3}>
+                      {item.subtitle}
+                    </Text>
+                  ) : null}
+                </View>
+                <Pressable style={styles.learnBtn} onPress={() => openDetail(item)}>
+                  <Text style={styles.learnBtnText}>{ctaLabel}</Text>
+                </Pressable>
               </View>
-              <Pressable
-                style={styles.learnBtn}
-                onPress={() => handlePress(item)}
-              >
-                <Text style={styles.learnBtnText}>Learn More</Text>
-              </Pressable>
-            </Pressable>
-          ))}
+            );
+          })}
         </ScrollView>
         <View style={styles.dotsRow}>
           {items.map((item, i) => (
@@ -111,6 +109,7 @@ export function NoticeBoardCarousel({
             />
           ))}
         </View>
+        {renderModal}
       </View>
     );
   }
@@ -127,37 +126,41 @@ export function NoticeBoardCarousel({
         decelerationRate="fast"
         snapToInterval={compactWidth + 12}
       >
-        {items.map((item) => (
-          <Pressable
-            key={item.id}
-            style={[styles.card, { width: compactWidth, borderLeftColor: item.accent }]}
-            onPress={() => handlePress(item)}
-          >
-            {item.imageUrl ? (
-              <Image source={{ uri: item.imageUrl }} style={styles.bannerImage} resizeMode="cover" />
-            ) : (
-              <View style={[styles.iconWrap, { backgroundColor: `${item.accent}22` }]}>
-                <Ionicons name="megaphone-outline" size={20} color={item.accent} />
-              </View>
-            )}
-            <View style={styles.textCol}>
-              <Text style={styles.cardTitle} numberOfLines={2}>
-                {item.title}
-              </Text>
-              {item.subtitle ? (
-                <Text style={styles.cardSubtitle} numberOfLines={2}>
-                  {item.subtitle}
+        {items.map((item) => {
+          const iconName = resolveGrowthTipIcon(item.iconKey);
+          return (
+            <Pressable
+              key={item.id}
+              style={[styles.card, { width: compactWidth, borderLeftColor: item.accent }]}
+              onPress={() => openDetail(item)}
+            >
+              {item.imageUrl ? (
+                <Image source={{ uri: item.imageUrl }} style={styles.bannerImage} resizeMode="cover" />
+              ) : (
+                <View style={[styles.iconWrap, { backgroundColor: `${item.accent}22` }]}>
+                  <Ionicons name={iconName} size={20} color={item.accent} />
+                </View>
+              )}
+              <View style={styles.textCol}>
+                <Text style={styles.cardTitle} numberOfLines={2}>
+                  {item.title}
                 </Text>
-              ) : null}
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={colors.femaleHome.onSurfaceVariant}
-            />
-          </Pressable>
-        ))}
+                {item.subtitle ? (
+                  <Text style={styles.cardSubtitle} numberOfLines={2}>
+                    {item.subtitle}
+                  </Text>
+                ) : null}
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.femaleHome.onSurfaceVariant}
+              />
+            </Pressable>
+          );
+        })}
       </ScrollView>
+      {renderModal}
     </View>
   );
 }
@@ -236,11 +239,6 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_600SemiBold",
     fontSize: 16,
     color: colors.femaleHome.onSurface,
-  },
-  viewAll: {
-    fontFamily: "Poppins_500Medium",
-    fontSize: 13,
-    color: colors.primary,
   },
   homeScrollContent: {
     gap: HOME_CARD_GAP,

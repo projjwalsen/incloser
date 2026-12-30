@@ -24,6 +24,7 @@ export function Topbar() {
   const isCmsVoiceScripts = pathname.startsWith("/cms/audio-verification-scripts");
   const isCmsTutorials = pathname.startsWith("/cms/female-tutorials");
   const isCmsNoticeBoard = pathname.startsWith("/cms/notice-board");
+  const isCmsModelTiers = pathname.startsWith("/cms/model-tiers");
   const isSettings = pathname.startsWith("/settings");
   const isAuditLogs = pathname.startsWith("/audit-logs");
   const title = isModelDetail
@@ -50,6 +51,8 @@ export function Topbar() {
                   ? "CMS · Model videos"
                 : isCmsNoticeBoard
                   ? "CMS · Notice board"
+                : isCmsModelTiers
+                  ? "CMS · Model tiers"
                 : isCmsAvatars
                   ? "CMS · Avatars"
                 : isCmsFaq

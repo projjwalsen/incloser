@@ -1,10 +1,5 @@
 import { requireSupabase } from "../../lib/supabase";
-import {
-  FEMALE_NOTICE_PLACEHOLDERS,
-  FEMALE_TUTORIAL_PLACEHOLDERS,
-  type FemaleNoticeItem,
-  type FemaleTutorialItem,
-} from "../../constants/femaleHomeContent";
+import type { FemaleNoticeItem, FemaleTutorialItem } from "../../constants/femaleHomeContent";
 
 type TutorialRpcRow = {
   id: string;
@@ -21,20 +16,33 @@ type NoticeRpcRow = {
   imageUrl?: string | null;
   accent?: string;
   actionKey?: string | null;
+  iconKey?: string | null;
+  detailBody?: string | null;
+  cardCtaLabel?: string | null;
+  detailCtaLabel?: string | null;
+  detailCtaUrl?: string | null;
+  displayStyle?: string | null;
   sortOrder?: number;
 };
+
+function parseRpcRows<T>(data: unknown): T[] {
+  if (Array.isArray(data)) return data as T[];
+  return [];
+}
 
 export async function fetchFemaleTutorialVideos(): Promise<FemaleTutorialItem[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase.rpc("get_female_tutorial_videos_public");
-  if (error || !data) {
-    if (__DEV__) console.warn("[femaleHomeCms] tutorials:", error?.message);
-    return [...FEMALE_TUTORIAL_PLACEHOLDERS];
+  if (error) {
+    if (__DEV__) {
+      console.warn(
+        "[femaleHomeCms] tutorials RPC failed (run supabase/cms_female_home.sql?):",
+        error.message
+      );
+    }
+    return [];
   }
-  const rows = data as TutorialRpcRow[];
-  if (!Array.isArray(rows) || rows.length === 0) {
-    return [...FEMALE_TUTORIAL_PLACEHOLDERS];
-  }
+  const rows = parseRpcRows<TutorialRpcRow>(data);
   return rows.map((row) => ({
     id: row.id,
     title: row.title,
@@ -46,14 +54,16 @@ export async function fetchFemaleTutorialVideos(): Promise<FemaleTutorialItem[]>
 export async function fetchFemaleNoticeBoardItems(): Promise<FemaleNoticeItem[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase.rpc("get_female_notice_board_public");
-  if (error || !data) {
-    if (__DEV__) console.warn("[femaleHomeCms] notice board:", error?.message);
-    return [...FEMALE_NOTICE_PLACEHOLDERS];
+  if (error) {
+    if (__DEV__) {
+      console.warn(
+        "[femaleHomeCms] notice board RPC failed (run supabase/cms_female_home.sql?):",
+        error.message
+      );
+    }
+    return [];
   }
-  const rows = data as NoticeRpcRow[];
-  if (!Array.isArray(rows) || rows.length === 0) {
-    return [...FEMALE_NOTICE_PLACEHOLDERS];
-  }
+  const rows = parseRpcRows<NoticeRpcRow>(data);
   return rows.map((row) => ({
     id: row.id,
     title: row.title,
@@ -61,5 +71,11 @@ export async function fetchFemaleNoticeBoardItems(): Promise<FemaleNoticeItem[]>
     imageUrl: row.imageUrl ?? undefined,
     accent: row.accent ?? "#DB2777",
     actionKey: row.actionKey ?? undefined,
+    iconKey: row.iconKey ?? "bulb-outline",
+    detailBody: row.detailBody ?? undefined,
+    cardCtaLabel: row.cardCtaLabel ?? "Learn more",
+    detailCtaLabel: row.detailCtaLabel ?? undefined,
+    detailCtaUrl: row.detailCtaUrl ?? undefined,
+    displayStyle: row.displayStyle === "highlight_banner" ? "highlight_banner" : "growth_card",
   }));
 }

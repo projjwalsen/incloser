@@ -5,6 +5,7 @@ import { colors } from "../../theme/colors";
 
 export type FemaleHomeStats = {
   rating: number;
+  ratingCount: number;
   callsReceivedToday: number;
   todayEarningsInr: number;
   onlineMinutesToday: number;
@@ -27,7 +28,7 @@ export function FemaleHomeStatsRow({ stats }: FemaleHomeStatsRowProps) {
       icon: "star" as const,
       iconColor: "#7C3AED",
       iconBg: "rgba(124, 58, 237, 0.12)",
-      value: stats.rating.toFixed(1),
+      value: stats.ratingCount > 0 ? stats.rating.toFixed(1) : "New",
       label: "My Rating",
     },
     {

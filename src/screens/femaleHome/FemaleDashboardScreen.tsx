@@ -22,8 +22,11 @@ import {
 } from "../../services/supabase/femaleVerification.service";
 import { OnlineModeToggleSlider } from "../../components/femaleHome/OnlineModeToggleSlider";
 import { FemaleTopHeader } from "../../components/femaleHome/FemaleTopHeader";
+import { FemaleAccountRejectedModal } from "../../components/femaleHome/FemaleAccountRejectedModal";
 import { TutorialCarousel } from "../../components/femaleHome/TutorialCarousel";
 import { NoticeBoardCarousel } from "../../components/femaleHome/NoticeBoardCarousel";
+import { GrowthTipHighlightBanner } from "../../components/femaleHome/GrowthTipHighlightBanner";
+import { splitFemaleNotices } from "../../constants/femaleHomeContent";
 import { FemaleHomeStatsRow } from "../../components/femaleHome/FemaleHomeStatsRow";
 import { FemaleLevelProgressCard } from "../../components/femaleHome/FemaleLevelProgressCard";
 import { FemaleEarningsTrendCard } from "../../components/femaleHome/FemaleEarningsTrendCard";
@@ -65,11 +68,17 @@ import {
   type ModelLedgerSummary,
 } from "../../services/supabase/walletHistory.service";
 import {
+  modelLedgerLineMeta,
+  modelLedgerLineTitle,
+} from "../../utils/modelLedgerDisplay";
+import {
   formatLedgerDate,
   formatSessionTime,
 } from "../../utils/sessionDisplay";
 import { useFemaleHomeCms } from "../../hooks/useFemaleHomeCms";
 import { useFemaleHomeStats } from "../../hooks/useFemaleHomeStats";
+import { useFemaleModelTier } from "../../hooks/useFemaleModelTier";
+import { FemaleTierProgressModal } from "../../components/femaleHome/FemaleTierProgressModal";
 import { useBillingSettings } from "../../hooks/useBillingSettings";
 
 type HomeTab = "chat" | "call" | "wallet" | "history";
@@ -80,6 +89,24 @@ function VerificationStatusCard({
 }) {
   if (verification?.isFullyVerified) {
     return null;
+  }
+
+  if (verification?.isRejected) {
+    return (
+      <View style={[styles.glassCard, styles.verifyCard, styles.verifyCardRejected]}>
+        <View style={styles.verifyLeft}>
+          <View style={[styles.verifyIconWrap, styles.verifyIconWrapRejected]}>
+            <Ionicons name="close-circle-outline" size={28} color="#DC2626" />
+          </View>
+          <View style={styles.verifyTextCol}>
+            <Text style={styles.verifyTitle}>Account rejected</Text>
+            <Text style={styles.verifySubtitle}>
+              Contact support@incloser.in for reverification. You cannot go online until approved.
+            </Text>
+          </View>
+        </View>
+      </View>
+    );
   }
 
   if (verification?.isPendingReview) {
@@ -733,11 +760,12 @@ function LedgerModal({
   userId: string | null;
 }) {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<"all" | "video" | "voice" | "chat">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "video" | "voice" | "chat" | "prize">("all");
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<ModelLedgerSummary>({
     totalTalktimeMinutes: 0,
     redeemableBalanceInr: 0,
+    totalPrizeMoneyInr: 0,
   });
   const [rows, setRows] = useState<ModelLedgerItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -745,7 +773,7 @@ function LedgerModal({
   const loadLedger = useCallback(async () => {
     if (!userId) {
       setRows([]);
-      setSummary({ totalTalktimeMinutes: 0, redeemableBalanceInr: 0 });
+      setSummary({ totalTalktimeMinutes: 0, redeemableBalanceInr: 0, totalPrizeMoneyInr: 0 });
       return;
     }
     setLoading(true);
@@ -814,6 +842,10 @@ function LedgerModal({
                 </View>
               </View>
             </View>
+            <View style={[styles.ledgerStatCard, { marginBottom: 12 }]}>
+              <Text style={styles.ledgerStatValue}>Rs {summary.totalPrizeMoneyInr.toFixed(2)}</Text>
+              <Text style={styles.ledgerStatLabel}>Total prize money</Text>
+            </View>
 
             <View style={styles.ledgerTabsRow}>
               {[
@@ -821,6 +853,7 @@ function LedgerModal({
                 { key: "video" as const, label: "Video Call" },
                 { key: "voice" as const, label: "Voice Call" },
                 { key: "chat" as const, label: "Chat" },
+                { key: "prize" as const, label: "Prize" },
               ].map((tab) => (
                 <Pressable key={tab.key} onPress={() => setActiveTab(tab.key)} style={styles.ledgerTab}>
                   <Text style={[styles.ledgerTabText, activeTab === tab.key && styles.ledgerTabTextActive]}>
@@ -857,15 +890,9 @@ function LedgerModal({
                   <View style={styles.ledgerListCard}>
                     <View style={styles.ledgerRow}>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.ledgerRowTitle}>
-                          {item.title} with {item.peerName}
-                        </Text>
+                        <Text style={styles.ledgerRowTitle}>{modelLedgerLineTitle(item)}</Text>
                         <Text style={styles.ledgerRowTime}>
-                          {item.durationMinutes > 0
-                            ? `${item.durationMinutes} min`
-                            : item.sessionId
-                              ? `Session ID: ${item.sessionId.slice(0, 8)}`
-                              : "—"}
+                          {modelLedgerLineMeta(item, formatSessionTime)}
                         </Text>
                       </View>
                       <Text style={[styles.ledgerAmount, { color: "#03A76B" }]}>
@@ -1021,6 +1048,7 @@ export default function FemaleDashboardScreen() {
   const [legalScreen, setLegalScreen] = useState<LegalScreen | null>(null);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [verification, setVerification] = useState<FemaleVerificationSnapshot | null>(null);
+  const [rejectedModalVisible, setRejectedModalVisible] = useState(false);
   const [callModeActive, setCallModeActive] = useState(false);
   const [chatModeActive, setChatModeActive] = useState(false);
   const [callSliderSyncKey, setCallSliderSyncKey] = useState(0);
@@ -1032,8 +1060,10 @@ export default function FemaleDashboardScreen() {
   const [walletSummary, setWalletSummary] = useState<ModelLedgerSummary>({
     totalTalktimeMinutes: 0,
     redeemableBalanceInr: 0,
+    totalPrizeMoneyInr: 0,
   });
   const [walletLoading, setWalletLoading] = useState(false);
+  const [tierProgressVisible, setTierProgressVisible] = useState(false);
   const startCallSession = useFemaleCallStore((s) => s.startCallSession);
   const endCallSession = useFemaleCallStore((s) => s.endCallSession);
   const setOnlineAllowsVideo = useFemaleCallStore((s) => s.setOnlineAllowsVideo);
@@ -1041,8 +1071,10 @@ export default function FemaleDashboardScreen() {
   const startChatSession = useFemaleChatStore((s) => s.startChatSession);
   const endChatSession = useFemaleChatStore((s) => s.endChatSession);
   const chatSessionPhase = useFemaleChatStore((s) => s.phase);
-  const { tutorials, notices } = useFemaleHomeCms();
+  const { tutorials, notices, refresh: refreshFemaleHomeCms } = useFemaleHomeCms();
+  const { highlightBanners, growthCards } = useMemo(() => splitFemaleNotices(notices), [notices]);
   const { stats: homeStats, earningsTrendPercent } = useFemaleHomeStats(sessionUserId);
+  const { progress: tierProgress } = useFemaleModelTier(sessionUserId);
   const billingSettings = useBillingSettings();
 
   const refreshCallPermissions = useCallback(async () => {
@@ -1050,6 +1082,12 @@ export default function FemaleDashboardScreen() {
     setMicPermissionGranted(perms.microphone);
     return perms;
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshFemaleHomeCms();
+    }, [refreshFemaleHomeCms])
+  );
 
   const syncLocalOnlineFromRemote = useCallback(
     (status: ModelOnlineStatus | null) => {
@@ -1306,6 +1344,9 @@ export default function FemaleDashboardScreen() {
     try {
       const status = await getFemaleVerificationStatus(sessionUserId);
       setVerification(status);
+      if (status?.isRejected) {
+        setRejectedModalVisible(true);
+      }
     } catch {
       setVerification(null);
     }
@@ -1388,7 +1429,7 @@ export default function FemaleDashboardScreen() {
   const refreshWalletSummary = useCallback(async () => {
     if (!sessionUserId) {
       setWalletBalance(0);
-      setWalletSummary({ totalTalktimeMinutes: 0, redeemableBalanceInr: 0 });
+      setWalletSummary({ totalTalktimeMinutes: 0, redeemableBalanceInr: 0, totalPrizeMoneyInr: 0 });
       return;
     }
     setWalletLoading(true);
@@ -1470,8 +1511,14 @@ export default function FemaleDashboardScreen() {
 
               <FemaleHomeStatsRow stats={homeStats} />
               <TutorialCarousel items={tutorials} layout="home" />
-              <FemaleLevelProgressCard completedCalls={homeStats.callsReceivedToday} />
-              <NoticeBoardCarousel items={notices} layout="home" />
+              <FemaleLevelProgressCard
+                progress={tierProgress}
+                onPressProgress={() => setTierProgressVisible(true)}
+              />
+              {highlightBanners.map((item) => (
+                <GrowthTipHighlightBanner key={item.id} item={item} />
+              ))}
+              <NoticeBoardCarousel items={growthCards} layout="home" />
               <FemaleEarningsTrendCard
                 todayEarningsInr={homeStats.todayEarningsInr}
                 trendPercent={earningsTrendPercent}
@@ -1565,6 +1612,11 @@ export default function FemaleDashboardScreen() {
         onClose={() => setUpiVisible(false)}
         userId={sessionUserId}
       />
+      <FemaleTierProgressModal
+        visible={tierProgressVisible}
+        progress={tierProgress}
+        onClose={() => setTierProgressVisible(false)}
+      />
       <WithdrawalRequestModal
         visible={withdrawVisible}
         onClose={() => setWithdrawVisible(false)}
@@ -1643,6 +1695,10 @@ export default function FemaleDashboardScreen() {
           }}
         />
       ) : null}
+      <FemaleAccountRejectedModal
+        visible={rejectedModalVisible}
+        onDismiss={() => setRejectedModalVisible(false)}
+      />
     </GradientBackground>
   );
 }
@@ -1792,6 +1848,18 @@ const styles = StyleSheet.create({
   },
   verifyIconWrapPending: {
     backgroundColor: "rgba(251,129,0,0.15)",
+  },
+  verifyCardRejected: {
+    borderWidth: 1,
+    borderColor: "rgba(220, 38, 38, 0.25)",
+    backgroundColor: "rgba(254, 226, 226, 0.35)",
+  },
+  verifyIconWrapRejected: {
+    backgroundColor: "rgba(220, 38, 38, 0.12)",
+  },
+  verifyTextCol: {
+    flex: 1,
+    paddingRight: 8,
   },
   verifyTitle: {
     fontFamily: "Poppins_500Medium",

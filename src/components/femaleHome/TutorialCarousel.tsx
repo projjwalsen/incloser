@@ -7,16 +7,14 @@ import {
   Dimensions,
   Image,
   Alert,
+  Linking,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
 import { Pressable } from "../HapticPressable";
-import {
-  FEMALE_TUTORIAL_PLACEHOLDERS,
-  type FemaleTutorialItem,
-} from "../../constants/femaleHomeContent";
+import type { FemaleTutorialItem } from "../../constants/femaleHomeContent";
 
 const CARD_WIDTH = Dimensions.get("window").width - 32;
 
@@ -25,22 +23,47 @@ type TutorialCarouselProps = {
   layout?: "default" | "home";
 };
 
+function normalizeTutorialVideoUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(withScheme);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function TutorialCarousel({
-  items = FEMALE_TUTORIAL_PLACEHOLDERS,
+  items = [],
   layout = "default",
 }: TutorialCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const isHome = layout === "home";
 
-  const handlePress = (item: FemaleTutorialItem) => {
-    if (item.videoUrl) {
-      Alert.alert(item.title, "Video playback will open here in a future update.");
+  if (items.length === 0) return null;
+
+  const handlePress = async (item: FemaleTutorialItem) => {
+    const url = item.videoUrl ? normalizeTutorialVideoUrl(item.videoUrl) : null;
+    if (!url) {
+      Alert.alert(
+        item.title,
+        "No video link is set yet. Add a YouTube URL in the admin panel under CMS → Model videos."
+      );
       return;
     }
-    Alert.alert(
-      item.title,
-      "Video tutorials will play here once a video URL is set in the admin panel."
-    );
+    try {
+      const canOpen = await Linking.canOpenURL(url);
+      if (!canOpen) {
+        Alert.alert(item.title, "This video link cannot be opened on your device.");
+        return;
+      }
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert(item.title, "Could not open the video link. Try again later.");
+    }
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {

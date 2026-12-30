@@ -6,6 +6,8 @@ export type FemaleVerificationSnapshot = {
   hasAudioSubmission: boolean;
   isFullyVerified: boolean;
   isPendingReview: boolean;
+  /** Profile or audio rejected by admin — show reverification messaging in app. */
+  isRejected: boolean;
 };
 
 /**
@@ -71,11 +73,14 @@ export async function getFemaleVerificationStatus(
     !accountActivated &&
     (profileStatus === "pending" || audioStatus === "pending" || audioStatus === null);
 
+  const isRejected = profileStatus === "rejected" || audioStatus === "rejected";
+
   return {
     profileStatus,
     audioStatus,
     hasAudioSubmission,
     isFullyVerified,
     isPendingReview,
+    isRejected,
   };
 }

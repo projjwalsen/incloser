@@ -67,12 +67,44 @@ function MiniBarChart({
   );
 }
 
+type KpiCardItem = {
+  label: string;
+  value: string;
+  delta: string;
+  tone: "success" | "info" | "warning" | "danger";
+};
+
+function KpiRow({ items }: { items: KpiCardItem[] }) {
+  return (
+    <>
+      {items.map((item) => (
+        <CardShell key={item.label}>
+          <p className="text-body-sm text-[var(--text-muted)]">{item.label}</p>
+          <p className="mt-2 text-3xl font-bold text-[var(--text-primary)]">{item.value}</p>
+          <div className="mt-3">
+            <StatusBadge label={item.delta} variant={item.tone} />
+          </div>
+        </CardShell>
+      ))}
+    </>
+  );
+}
+
 function LoadingDashboard() {
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
           <CardShell key={i}>
+            <div className="h-4 w-24 animate-pulse rounded bg-[#edf2ff]" />
+            <div className="mt-3 h-8 w-32 animate-pulse rounded bg-[#edf2ff]" />
+            <div className="mt-3 h-5 w-20 animate-pulse rounded bg-[#edf2ff]" />
+          </CardShell>
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <CardShell key={`fin-${i}`}>
             <div className="h-4 w-24 animate-pulse rounded bg-[#edf2ff]" />
             <div className="mt-3 h-8 w-32 animate-pulse rounded bg-[#edf2ff]" />
             <div className="mt-3 h-5 w-20 animate-pulse rounded bg-[#edf2ff]" />
@@ -93,26 +125,53 @@ function LoadingDashboard() {
 export default function DashboardPage() {
   const { summary, charts, loading, error, empty } = useDashboardData();
 
-  const kpiItems = useMemo(() => {
+  const userKpiRow = useMemo((): KpiCardItem[] => {
     if (!summary) return [];
+    const pendingVerifications =
+      summary.pendingProfileVerifications + summary.pendingAudioVerifications;
     return [
-      { label: "Total Users", value: summary.totalUsers.toLocaleString("en-IN"), delta: "All accounts", tone: "success" as const },
+      {
+        label: "Total Users",
+        value: summary.totalUsers.toLocaleString("en-IN"),
+        delta: "All accounts",
+        tone: "success",
+      },
       {
         label: "Male Users",
         value: summary.totalMaleUsers.toLocaleString("en-IN"),
         delta: `${summary.newMaleRegistrationsToday.toLocaleString("en-IN")} joined today`,
-        tone: "info" as const,
+        tone: "info",
       },
-      { label: "Total Models", value: summary.totalModels.toLocaleString("en-IN"), delta: "Female profiles", tone: "success" as const },
+      {
+        label: "Total Models",
+        value: summary.totalModels.toLocaleString("en-IN"),
+        delta: "Female profiles",
+        tone: "success",
+      },
       {
         label: "Pending Verifications",
-        value: (summary.pendingProfileVerifications + summary.pendingAudioVerifications).toLocaleString("en-IN"),
+        value: pendingVerifications.toLocaleString("en-IN"),
         delta: `${summary.pendingProfileVerifications} profile • ${summary.pendingAudioVerifications} audio`,
-        tone: "warning" as const,
+        tone: "warning",
       },
-      { label: "Pending Withdrawals", value: summary.pendingWithdrawals.toLocaleString("en-IN"), delta: "Needs finance review", tone: "warning" as const },
-      { label: "Revenue Today", value: formatInr(summary.totalTokenRevenue), delta: "From transactions table", tone: "info" as const },
-      { label: "Platform Earnings", value: formatInr(summary.platformEarnings), delta: "Computed live", tone: "info" as const },
+    ];
+  }, [summary]);
+
+  const financeKpiRow = useMemo((): KpiCardItem[] => {
+    if (!summary) return [];
+    return [
+      {
+        label: "Revenue Today",
+        value: formatInr(summary.totalTokenRevenue),
+        delta: "From transactions table",
+        tone: "info",
+      },
+      {
+        label: "Platform Earnings",
+        value: formatInr(summary.platformEarnings),
+        delta: "Computed live",
+        tone: "info",
+      },
     ];
   }, [summary]);
 
@@ -203,16 +262,13 @@ export default function DashboardPage() {
   return (
     <AdminShell>
       <PageContainer>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {kpiItems.map((item) => (
-            <CardShell key={item.label}>
-              <p className="text-body-sm text-[var(--text-muted)]">{item.label}</p>
-              <p className="mt-2 text-3xl font-bold text-[var(--text-primary)]">{item.value}</p>
-              <div className="mt-3">
-                <StatusBadge label={item.delta} variant={item.tone} />
-              </div>
-            </CardShell>
-          ))}
+        <div className="space-y-4">
+          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+            <KpiRow items={userKpiRow} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <KpiRow items={financeKpiRow} />
+          </div>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-3">

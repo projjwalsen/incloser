@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import { fetchFemaleModelRating } from "../services/supabase/femaleModelRating.service";
 import { listSessionHistory, type SessionHistoryItem } from "../services/supabase/sessionHistory.service";
 import type { FemaleHomeStats } from "../components/femaleHome/FemaleHomeStatsRow";
 
 const DEFAULT_STATS: FemaleHomeStats = {
-  rating: 4.8,
+  rating: 0,
+  ratingCount: 0,
   callsReceivedToday: 0,
   todayEarningsInr: 0,
   onlineMinutesToday: 0,
@@ -49,12 +51,9 @@ function aggregateSessions(sessions: SessionHistoryItem[]) {
   }
 
   return {
-    stats: {
-      rating: DEFAULT_STATS.rating,
-      callsReceivedToday,
-      todayEarningsInr,
-      onlineMinutesToday,
-    },
+    callsReceivedToday,
+    todayEarningsInr,
+    onlineMinutesToday,
     earningsTrendPercent,
   };
 }
@@ -70,10 +69,19 @@ export function useFemaleHomeStats(userId: string | null) {
       return;
     }
     try {
-      const sessions = await listSessionHistory(userId, 80);
-      const { stats: next, earningsTrendPercent: trend } = aggregateSessions(sessions);
-      setStats(next);
-      setEarningsTrendPercent(trend);
+      const [sessions, rating] = await Promise.all([
+        listSessionHistory(userId, 80),
+        fetchFemaleModelRating(userId),
+      ]);
+      const aggregated = aggregateSessions(sessions);
+      setStats({
+        rating: rating.ratingAvg,
+        ratingCount: rating.ratingCount,
+        callsReceivedToday: aggregated.callsReceivedToday,
+        todayEarningsInr: aggregated.todayEarningsInr,
+        onlineMinutesToday: aggregated.onlineMinutesToday,
+      });
+      setEarningsTrendPercent(aggregated.earningsTrendPercent);
     } catch {
       setStats(DEFAULT_STATS);
       setEarningsTrendPercent(null);
