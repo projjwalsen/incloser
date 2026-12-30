@@ -54,6 +54,7 @@ import {
 } from "../../services/supabase/femalePresence.service";
 import type { AuthStackParamList } from "../../navigation/types";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { openContactUs, rateApp, shareApp } from "../../utils/maleMenuActions";
 import { navigateAuthStack } from "../../navigation/navigateAuthStack";
 import { hapticOnlineModeEnabled } from "../../utils/haptics";
 import { Pressable } from '../../components/HapticPressable';
@@ -131,6 +132,7 @@ const SIDE_MENU_ITEMS: Array<{
     label: "My Languages",
     icon: "globe",
   },
+  { key: "helpSafety", label: "Help & Safety", icon: "shield" },
   { key: "contact", label: "Contact Us", icon: "mail" },
   { key: "share", label: "Share App", icon: "share-2" },
   { key: "rate", label: "Love Friends? Rate us", icon: "star" },
@@ -146,6 +148,10 @@ function SideMenu({
   onLanguagesPress,
   onAboutPress,
   onSettingsPress,
+  onHelpSafetyPress,
+  onContactPress,
+  onSharePress,
+  onRatePress,
   languageSummary,
   interestsSummary,
   avatarSource,
@@ -160,6 +166,10 @@ function SideMenu({
   onLanguagesPress: () => void;
   onAboutPress: () => void;
   onSettingsPress: () => void;
+  onHelpSafetyPress: () => void;
+  onContactPress: () => void;
+  onSharePress: () => void;
+  onRatePress: () => void;
   languageSummary: string;
   interestsSummary: string;
   avatarSource: any;
@@ -232,6 +242,26 @@ function SideMenu({
     if (key === "about") {
       closeWithAnimation();
       setTimeout(onAboutPress, 180);
+      return;
+    }
+    if (key === "helpSafety") {
+      closeWithAnimation();
+      setTimeout(onHelpSafetyPress, 180);
+      return;
+    }
+    if (key === "contact") {
+      closeWithAnimation();
+      setTimeout(onContactPress, 180);
+      return;
+    }
+    if (key === "share") {
+      closeWithAnimation();
+      setTimeout(() => void onSharePress(), 180);
+      return;
+    }
+    if (key === "rate") {
+      closeWithAnimation();
+      setTimeout(onRatePress, 180);
       return;
     }
     closeWithAnimation();
@@ -861,6 +891,7 @@ function SettingsModal({
   onOpenPrivacy,
   onOpenRefund,
   onOpenFaq,
+  onOpenHelpSafety,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -869,6 +900,7 @@ function SettingsModal({
   onOpenPrivacy: () => void;
   onOpenRefund: () => void;
   onOpenFaq: () => void;
+  onOpenHelpSafety: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const clearSession = useAuthStore((s) => s.clearSession);
@@ -916,6 +948,16 @@ function SettingsModal({
               </Text>
             </View>
             <View style={styles.settingListCard}>
+              <Pressable
+                style={styles.settingListRow}
+                onPress={() => {
+                  onClose();
+                  onOpenHelpSafety();
+                }}
+              >
+                <Text style={styles.settingListText}>Help & Safety</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.femaleHome.onSurfaceVariant} />
+              </Pressable>
               <Pressable style={styles.settingListRow} onPress={onOpenTerms}>
                 <Text style={styles.settingListText}>Terms & Conditions</Text>
                 <Ionicons name="chevron-forward" size={18} color={colors.femaleHome.onSurfaceVariant} />
@@ -1508,6 +1550,10 @@ export default function FemaleDashboardScreen() {
         onLanguagesPress={() => setLanguagesVisible(true)}
         onAboutPress={() => setAboutVisible(true)}
         onSettingsPress={() => setSettingsVisible(true)}
+        onHelpSafetyPress={() => navigation.navigate("HelpSafety")}
+        onContactPress={() => openContactUs()}
+        onSharePress={() => void shareApp()}
+        onRatePress={() => rateApp()}
         languageSummary={languageSummary}
         interestsSummary={interestsSummary}
         avatarSource={avatarSource}
@@ -1561,6 +1607,7 @@ export default function FemaleDashboardScreen() {
         onOpenPrivacy={() => setLegalScreen("privacy")}
         onOpenRefund={() => setLegalScreen("refund")}
         onOpenFaq={() => setLegalScreen("faq")}
+        onOpenHelpSafety={() => navigation.navigate("HelpSafety")}
         onLoggedOut={() => {
           setSettingsVisible(false);
           navigation.reset({ index: 0, routes: [{ name: "Welcome" }] });

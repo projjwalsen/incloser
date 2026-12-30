@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
-import { ADMIN_USER_MANAGER_ROLES } from "../lib/adminRoles.js";
+import { ADMIN_USER_MANAGER_ROLES, SAFETY_REPORTS_ROLES } from "../lib/adminRoles.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { adminUsersRoutes } from "./modules/adminUsers.routes.js";
 import { agenciesRoutes } from "./modules/agencies.routes.js";
@@ -16,6 +16,7 @@ import { systemRoutes } from "./modules/system.routes.js";
 import { usersRoutes } from "./modules/users.routes.js";
 import { verificationRoutes } from "./modules/verification.routes.js";
 import { withdrawalsRoutes } from "./modules/withdrawals.routes.js";
+import { safetyReportsRoutes } from "./modules/safetyReports.routes.js";
 
 export const adminRouter = Router();
 
@@ -58,6 +59,7 @@ adminRouter.get("/", (_req, res) => {
       "/cms/notice-board",
       "/cms/audio-verification-scripts",
       "/settings",
+      "/safety/reports",
       "/audit-logs",
       "/integrations/supabase/ping",
       "/integrations/supabase/admin-setup",
@@ -70,6 +72,7 @@ adminRouter.use(dashboardRoutes);
 adminRouter.use(agenciesRoutes);
 adminRouter.use(verificationRoutes);
 adminRouter.use(modelsRoutes);
+adminRouter.use(requireRole(...SAFETY_REPORTS_ROLES), safetyReportsRoutes);
 adminRouter.use(requireRole("super_admin", "moderator", "finance_admin", "support_admin"), usersRoutes);
 adminRouter.use(requireRole("super_admin", "finance_admin"), withdrawalsRoutes);
 adminRouter.use(requireRole("super_admin", "finance_admin"), financeRoutes);

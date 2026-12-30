@@ -44,7 +44,8 @@ export const FAQS: Array<{ question: string; answer: string }> = [
   },
   {
     question: "How can I contact support?",
-    answer: "Use Contact Us from the side menu and share your issue details for quicker resolution.",
+    answer:
+      "Use Help & Safety in Settings or the side menu to report a concern in the app, or Contact Us for email and phone support.",
   },
 ];
 

@@ -70,6 +70,7 @@ export default function MaleOutgoingChatScreen() {
           remoteName: peerName,
           remoteAvatar: peerAvatar ?? DEFAULT_AVATAR,
           localAvatar: callerAvatar,
+          remoteUserId: modelUserId,
         });
         return;
       }

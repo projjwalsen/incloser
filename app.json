@@ -1,10 +1,14 @@
 {
   "expo": {
-    "name": "Incloser",
+    "name": "InCloser",
     "slug": "incloser",
     "scheme": "incloser",
     "version": "1.0.1",
     "orientation": "portrait",
+    "androidStatusBar": {
+      "translucent": true,
+      "barStyle": "dark-content"
+    },
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -26,7 +30,7 @@
     },
     "android": {
       "package": "com.Incloser",
-      "versionCode": 14,
+      "versionCode": 17,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
@@ -50,6 +54,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "./plugins/withInCloserAndroidTheme",
       "expo-font",
       "expo-secure-store",
       [
@@ -65,9 +70,11 @@
         {
           "android": {
             "minSdkVersion": 24,
-            "compileSdkVersion": 35,
-            "targetSdkVersion": 35,
-            "buildToolsVersion": "35.0.0"
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0",
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ]

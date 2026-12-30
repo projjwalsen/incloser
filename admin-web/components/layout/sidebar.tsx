@@ -87,6 +87,7 @@ const navStructure: (NavSingle | NavGroup)[] = [
     ],
   },
   { kind: "link", href: "/withdrawals", label: "Withdrawal", icon: Wallet },
+  { kind: "link", href: "/safety/reports", label: "Safety reports", icon: ShieldCheck },
   {
     kind: "group",
     id: "agencies",

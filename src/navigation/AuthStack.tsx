@@ -36,6 +36,8 @@ import VideoCallPrepScreen from "../screens/call/VideoCallPrepScreen";
 import MaleOutgoingChatScreen from "../screens/chat/MaleOutgoingChatScreen";
 import FemaleIncomingChatScreen from "../screens/chat/FemaleIncomingChatScreen";
 import ActiveChatScreen from "../screens/chat/ActiveChatScreen";
+import HelpSafetyScreen from "../screens/safety/HelpSafetyScreen";
+import ReportSafetyConcernScreen from "../screens/safety/ReportSafetyConcernScreen";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -81,6 +83,16 @@ export default function AuthStack({
       <Stack.Screen
         name="MaleWalletTopUp"
         component={MaleWalletTopUpScreen}
+        options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="HelpSafety"
+        component={HelpSafetyScreen}
+        options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="ReportSafetyConcern"
+        component={ReportSafetyConcernScreen}
         options={{ animation: "slide_from_right" }}
       />
       <Stack.Screen

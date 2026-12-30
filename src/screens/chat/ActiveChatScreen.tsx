@@ -79,7 +79,7 @@ export default function ActiveChatScreen() {
   const setPendingChatEarnings = useFemaleChatStore((s) => s.setPendingEarnings);
   const setPendingSpending = useMaleSessionStore((s) => s.setPendingSpending);
 
-  const { sessionId, role, remoteName, remoteAvatar, localAvatar } = route.params;
+  const { sessionId, role, remoteName, remoteAvatar, localAvatar, remoteUserId } = route.params;
   const isReceiver = role === "receiver";
 
   const { session, refresh, setSession } = useChatSession(sessionId);
@@ -98,6 +98,12 @@ export default function ActiveChatScreen() {
   const listRef = useRef<FlatList>(null);
 
   const textUnlocked = session?.text_unlocked ?? false;
+
+  const reportedUserId = useMemo(() => {
+    if (remoteUserId) return remoteUserId;
+    if (!session || !userId) return undefined;
+    return userId === session.caller_user_id ? session.receiver_user_id : session.caller_user_id;
+  }, [remoteUserId, session, userId]);
 
   const remoteAvatarSource: ImageSourcePropType =
     remoteAvatar ?? (isReceiver ? DEFAULT_MALE : DEFAULT_FEMALE);
@@ -595,6 +601,20 @@ export default function ActiveChatScreen() {
               </Pressable>
             </View>
           ) : null}
+          <Pressable
+            onPress={() =>
+              navigation.navigate("ReportSafetyConcern", {
+                reportedUserId,
+                reportedUserLabel: remoteName,
+                reportedContentId: sessionId,
+                reportedContentType: "chat_session",
+              })
+            }
+            style={styles.headerBtn}
+            accessibilityLabel="Report safety concern"
+          >
+            <Ionicons name="shield-outline" size={22} color={colors.text.white} />
+          </Pressable>
           <Pressable onPress={() => void endChat()} style={styles.headerBtn}>
             <Ionicons name="close" size={24} color={colors.text.white} />
           </Pressable>

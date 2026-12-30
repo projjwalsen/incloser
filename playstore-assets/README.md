@@ -20,8 +20,8 @@ Legacy `*-promo*.jpg` files are old landscape AI placeholders — **do not use**
 
 | File | Use |
 |------|-----|
-| `icon-512.png` | App icon (512×512) |
-| `icon-1024.png` | Source icon |
+| `icon-512.png` | **Canonical** Play listing + launcher icon — keep in sync with `assets/icon.png` |
+| `icon-1024.png` | Legacy 1024 export (do not use for Play if it differs from `icon-512.png`) |
 | `feature-graphic-1024x500.jpg` | Feature graphic |
 
 ## Regenerate everything

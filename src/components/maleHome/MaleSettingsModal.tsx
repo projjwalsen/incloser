@@ -16,6 +16,7 @@ type MaleSettingsModalProps = {
   onClose: () => void;
   onLoggedOut: () => void;
   onOpenLegal: (screen: LegalScreen) => void;
+  onOpenHelpSafety?: () => void;
 };
 
 export default function MaleSettingsModal({
@@ -23,6 +24,7 @@ export default function MaleSettingsModal({
   onClose,
   onLoggedOut,
   onOpenLegal,
+  onOpenHelpSafety,
 }: MaleSettingsModalProps) {
   const insets = useSafeAreaInsets();
   const clearSession = useAuthStore((s) => s.clearSession);
@@ -74,6 +76,16 @@ export default function MaleSettingsModal({
               </Text>
             </View>
             <View style={styles.listCard}>
+              <Pressable
+                style={styles.listRow}
+                onPress={() => {
+                  onClose();
+                  onOpenHelpSafety?.();
+                }}
+              >
+                <Text style={styles.listText}>Help & Safety</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.femaleHome.onSurfaceVariant} />
+              </Pressable>
               <Pressable style={styles.listRow} onPress={() => onOpenLegal("terms")}>
                 <Text style={styles.listText}>Terms & Conditions</Text>
                 <Ionicons name="chevron-forward" size={18} color={colors.femaleHome.onSurfaceVariant} />

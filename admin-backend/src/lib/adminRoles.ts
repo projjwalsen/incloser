@@ -33,6 +33,13 @@ export const MODELS_READ_ROLES: AdminRole[] = [
   "moderator",
 ];
 
+/** Safety / trust reports from the mobile app. */
+export const SAFETY_REPORTS_ROLES: AdminRole[] = [
+  "super_admin",
+  "moderator",
+  "support_admin",
+];
+
 /** Only super admins manage CMS staff accounts. */
 export const ADMIN_USER_MANAGER_ROLES: AdminRole[] = ["super_admin"];
 

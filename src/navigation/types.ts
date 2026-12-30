@@ -27,6 +27,13 @@ export type AuthStackParamList = {
      ===================== */
   MaleHome: undefined;
   MaleWalletTopUp: undefined;
+  HelpSafety: undefined;
+  ReportSafetyConcern: {
+    reportedUserId?: string;
+    reportedUserLabel?: string;
+    reportedContentId?: string;
+    reportedContentType?: string;
+  };
 
   /* =====================
      VOICE / VIDEO CALLS (Agora)
@@ -90,6 +97,7 @@ export type AuthStackParamList = {
     remoteName: string;
     remoteAvatar?: number;
     localAvatar?: number;
+    remoteUserId?: string;
   };
 
   /* =====================

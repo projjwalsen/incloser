@@ -110,6 +110,10 @@ function MaleHomeTabsContent() {
       case "language":
         setLanguagesVisible(true);
         break;
+      case "helpSafety":
+        closeMenu();
+        navigation.navigate("HelpSafety");
+        break;
       case "contact":
         openContactUs();
         break;

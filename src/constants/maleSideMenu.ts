@@ -5,6 +5,7 @@ import type { Ionicons } from "@expo/vector-icons";
 export type MaleMenuItemKey =
   | "transactions"
   | "language"
+  | "helpSafety"
   | "contact"
   | "terms"
   | "privacy"
@@ -35,6 +36,7 @@ export const MALE_SIDE_MENU_ITEMS: Array<{
     label: "My language",
     icon: { set: "ionicons", name: "language-outline" },
   },
+  { key: "helpSafety", label: "Help & Safety", icon: { set: "feather", name: "shield" } },
   { key: "contact", label: "Contact Us", icon: { set: "feather", name: "mail" } },
   { key: "terms", label: "Terms & Conditions", icon: { set: "feather", name: "clipboard" } },
   { key: "privacy", label: "Privacy Policy", icon: { set: "feather", name: "shield" } },

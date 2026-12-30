@@ -39,8 +39,8 @@ free tier) you can download the APK directly from that link or from
 
 ## Android app icon (Play Store must match launcher)
 
-This project uses a **bare** `android/` folder. Play listing icons come from
-`assets/icon.png`; **installed** icons come from regenerated native mipmaps.
+This project uses a **bare** `android/` folder. Keep **`playstore-assets/icon-512.png`**
+and **`assets/icon.png`** identical; **installed** icons come from regenerated native mipmaps.
 
 After changing `assets/icon.png` or `adaptive-icon.png`:
 
@@ -50,7 +50,18 @@ npx expo prebuild --platform android --no-install
 ```
 
 Launcher label is set in `android/app/src/main/res/values/strings.xml` as
-`Incloser` (`android:label` in `AndroidManifest.xml`).
+`InCloser` (`android:label` in `AndroidManifest.xml`). Keep it in sync with
+`expo.name` in `app.json`.
+
+## Release R8 (Play DEX optimization)
+
+Release builds use **R8** minify + resource shrink (`expo-build-properties`:
+`enableMinifyInReleaseBuilds`, `enableShrinkResourcesInReleaseBuilds`). Mapping
+output: `android/app/build/outputs/mapping/release/mapping.txt` — upload to Play
+Console per release for crash deobfuscation.
+
+Edge-to-edge: `plugins/withInCloserAndroidTheme.js` removes deprecated
+`android:statusBarColor` from `AppTheme` after prebuild (API 36 / Play warning).
 
 ## Each subsequent release
 
@@ -70,7 +81,7 @@ Needs JDK 17 + Android SDK locally.
 
 - `app.json` — Android `package`, `versionCode`, permissions (camera/mic for
   Agora calls), splash, icons, plugins (`expo-camera`, `expo-secure-store`,
-  `expo-build-properties`).
+  `expo-build-properties` with **compile/target SDK 36** for Play).
 - `eas.json` — `preview`, `production-apk`, and `production` profiles, with
   Supabase secrets passed at build time.
 - `package.json` — All previously-undeclared runtime deps

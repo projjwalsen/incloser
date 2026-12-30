@@ -41,8 +41,11 @@ export type AdminUser = {
 
 export type DashboardSummary = {
   totalUsers: number;
+  /** Male callers (`users.role = 'user'`). */
+  totalMaleUsers: number;
   totalModels: number;
   newRegistrationsToday: number;
+  newMaleRegistrationsToday: number;
   pendingProfileVerifications: number;
   pendingAudioVerifications: number;
   pendingWithdrawals: number;
@@ -381,4 +384,47 @@ export type AgencyPortalDashboard = {
   recentCommissions: AgencyCommissionRow[];
   withdrawalRequests: AgencyWithdrawalRequest[];
   settings: AgencySettings;
+};
+
+export type SafetyReportCategory =
+  | "child_safety"
+  | "harassment"
+  | "harmful_content"
+  | "fake_account"
+  | "other";
+
+export type SafetyReportStatus = "open" | "in_review" | "resolved" | "escalated" | "dismissed";
+
+export type SafetyReportPriority = "standard" | "high" | "critical";
+
+export type SafetyReportSummary = {
+  id: string;
+  publicReference: string;
+  reporterUserId: string | null;
+  reportedUserId: string | null;
+  reportedContentId: string | null;
+  reportedContentType: string | null;
+  category: SafetyReportCategory;
+  description: string;
+  attachmentReference: string | null;
+  status: SafetyReportStatus;
+  priority: SafetyReportPriority;
+  moderatorNotes: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SubmitSafetyReportResult = {
+  reportId: string;
+  publicReference: string;
+  status: SafetyReportStatus;
+  priority: SafetyReportPriority;
+  createdAt: string;
+};
+
+export type UpdateSafetyReportInput = {
+  status?: SafetyReportStatus;
+  priority?: SafetyReportPriority;
+  moderatorNotes?: string | null;
 };
